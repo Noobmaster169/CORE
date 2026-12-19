@@ -8,6 +8,43 @@ import {promisify} from 'node:util'
 import {fileURLToPath} from 'node:url'
 const program=fileURLToPath(new URL('../src/core.mjs',import.meta.url))
 
+test('CORE reproduces the publication and validation outcomes shown in its own diagram',async t=>{
+  const cwd=fs.mkdtempSync(join(tmpdir(),'core-publication-'))
+  t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}))
+  for (const entry of ['SPEC.md','ARCHITECTURE.md','agent','engine']) {
+    fs.cpSync(new URL('../'+entry,import.meta.url),join(cwd,entry),{recursive:true})
+  }
+  const view=()=>promisify(execFile)(process.execPath,[program,'view','--json'],{cwd})
+  const page=join(cwd,'.core/index.html')
+  const read=()=>fs.readFileSync(page,'utf8')
+  await view()
+  const first=read()
+  fs.utimesSync(page,1000,1000)
+  await view()
+  assert.equal(fs.statSync(page).mtimeMs,1000000)
+  const root=join(cwd,'SPEC.md')
+  fs.writeFileSync(root,fs.readFileSync(root,'utf8').replace(/question: .+/,'question: Can I refresh this view?'))
+  await view()
+  const updated=read()
+  assert.notEqual(updated,first)
+  assert.match(updated,/Can I refresh this view/)
+  const spec=join(cwd,'engine/graph/diagram/SPEC.md')
+  const saved=fs.readFileSync(spec,'utf8')
+  for (const [changed,error] of [
+    [saved.replace('depends_on: []','depends_on: [missing]'),/missing dependency missing/],
+    [saved.replace('needs: match','another: match'),/missing inputs connection for needs/],
+    [saved.replace('[needs, match, reject, error]','[match, needs, reject, error]'),/impossible scenario path/]
+  ]) {
+    fs.writeFileSync(spec,changed)
+    await assert.rejects(view(),{code:2,stdout:error})
+    assert.equal(read(),updated)
+  }
+  fs.writeFileSync(spec,saved)
+  fs.appendFileSync(page,'manual correction')
+  await assert.rejects(view(),{code:4})
+  assert.equal(read(),updated+'manual correction')
+})
+
 test('scan preserves a corrected note, reports a changed source and protects an edited guide',async t=>{
   const cwd=fs.mkdtempSync(join(tmpdir(),'core-system-'))
   t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}))

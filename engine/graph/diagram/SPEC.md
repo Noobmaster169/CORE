@@ -38,14 +38,17 @@ design:
         given: A parent sends data the child never receives.
         expect: Reject the view and identify the missing input.
         path: [needs, match, reject, error]
+        observed: The builder named the missing input and kept the previous page.
       - name: Impossible route
         given: A scenario goes against a one-way arrow.
         expect: Reject the scenario before publishing.
         path: [needs, match, linked, paths, reject, error]
+        observed: The builder rejected the reversed step and kept the previous page.
       - name: Complete path
         given: All boundary connections and scenario steps exist.
         expect: Pass the checked drawing back to the builder.
         path: [needs, match, linked, paths, ready]
+        observed: The complete diagram was saved.
 depends_on: []
 code: [src/check-diagram.mjs]
 status: implemented
