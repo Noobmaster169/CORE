@@ -56,7 +56,8 @@ node "$builder" view --open
 
 Use plain `view` for intermediate builds or if the user asks to skip opening.
 Request a browser only for the final build. If the desktop is unavailable,
-give the local file link. A launcher request cannot prove the tab opened.
+give the local file link. If CORE prints a Windows path, include it for
+Win+R. A launcher request cannot prove the tab opened.
 Verify that the result is the new system diagram at `.core/index.html`.
 An empty model or an earlier notes page does not complete the request.
 

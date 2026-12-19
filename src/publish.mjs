@@ -11,16 +11,22 @@ export async function launchPage(file,platform=process.platform,wsl=/microsoft/i
   const launch=(program,args)=>run(program,args,{timeout:5000,windowsHide:true})
   if (platform==='win32') return launch('explorer.exe',[file])
   if (platform==='darwin') return launch('open',[file])
+  let windowsPath
   if (wsl) {
     try { return await launch('wslview',[file]) }
     catch {
       try {
         const {stdout}=await launch('wslpath',['-w',file])
-        return await launch('explorer.exe',[stdout.trimEnd()])
+        windowsPath=stdout.trimEnd()
+        return await launch('explorer.exe',[windowsPath])
       } catch { /* WSL can also have a Linux desktop. */ }
     }
   }
-  return launch('xdg-open',[pathToFileURL(file).href])
+  try { return await launch('xdg-open',[pathToFileURL(file).href]) }
+  catch (error) {
+    if (windowsPath) error.windowsPath=windowsPath
+    throw error
+  }
 }
 
 export async function present(result,text,output,open,local) {
@@ -29,10 +35,13 @@ export async function present(result,text,output,open,local) {
   try {
     await launchPage(local(target))
     result.openRequested=true
-  } catch {
+  } catch (error) {
     result.openRequested=false
+    if (error.windowsPath) result.windowsPath=error.windowsPath
   }
-  return output(result,(result.openRequested?'Sent to browser. ':'Browser unavailable. Open manually. ')+result.url)
+  const message=result.openRequested?'Sent to browser. ':'Browser unavailable. Open manually. '
+  const fallback=result.windowsPath?'\nPress Win+R and paste "'+result.windowsPath+'"':''
+  return output(result,message+result.url+fallback)
 }
 
 export function publish(graph,{generated,local,output,dry,open}) {

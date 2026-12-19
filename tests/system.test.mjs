@@ -89,6 +89,10 @@ test('desktop launchers receive one argument, including paths with spaces and pu
   await launchPage(file,'darwin',false,run)
   await launchPage(file,'linux',true,run)
   await launchPage(file,'win32',false,run)
+  await assert.rejects(launchPage(file,'linux',true,async command=>{
+    if (command==='wslpath') return {stdout:'C:\\demo folder\\index.html\n'}
+    throw Error('no desktop')
+  }),{windowsPath:'C:\\demo folder\\index.html'})
   assert.deepEqual(calls,[
     ['xdg-open',['file:///tmp/a%20b%20&%20c/%23demo/index.html']],['open',[file]],
     ['wslview',[file]],['wslpath',['-w',file]],['explorer.exe',['C:\\demo folder\\index.html']],['explorer.exe',[file]]

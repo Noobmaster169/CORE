@@ -3,6 +3,8 @@
 Type **`$core`** in Codex. The agent investigates the repository, saves
 the component descriptions and asks your browser to open **.core/index.html**.
 It also returns the file link. Use the same request after changing the code.
+If your editor runs in Windows Subsystem for Linux and the browser cannot
+open automatically, press Win+R and paste the Windows path CORE returns.
 
 Follow a labeled arrow, then select a box marked ↗. **From** and **To**
 carry the same data into and out of that component. Where scenarios are
