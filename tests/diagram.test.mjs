@@ -61,3 +61,12 @@ test('layouts extend along the flow without a row or column limit',()=>{
     assert(boxes.every((b,i)=>i===0||b[axis]>boxes[i-1][axis]))
   }
 })
+
+test('interleaved branches can be grouped without moving scenario labels to a different edge',()=>{
+  const nodes=Object.fromEntries(Array.from('abcdefghi',id=>[id,{label:id}]))
+  const edges='ab bc ad be bf eh hg de fg gi'.split(' ').map(([a,b])=>[a,b,a+b])
+  const drawing=arrange({nodes,edges},new Map())
+  assert.equal(drawing.crossings,0)
+  assert.equal(drawing.blocked,0)
+  assert.deepEqual(drawing.lines.map(e=>e.lines.join()),edges.map(e=>e[2]))
+})

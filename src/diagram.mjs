@@ -120,11 +120,12 @@ export function arrange({nodes,edges,direction='TB'},lookup) {
   const entries=Object.entries(nodes)
   const keys=new Map(entries.map(([id],i)=>[id,'b'+i]))
   const refs=edges.map(([from,to],i)=>({v:keys.get(from),w:keys.get(to),name:'e'+i}))
-  function candidate(reverseNodes,reverseEdges,align) {
+  const order=[...refs.keys()]
+  function candidate(reverseNodes=false,edgeOrder=order,align) {
     const graph=new Graph({multigraph:true}).setGraph({rankdir:direction,align,ranksep:52,nodesep:36,edgesep:22,marginx:18,marginy:14})
     for (const [id,node] of reverseNodes?entries.toReversed():entries)
       graph.setNode(keys.get(id),measure(id,node,lookup.get(id)))
-    for (const i of (reverseEdges?[...refs.keys()].reverse():refs.keys())) {
+    for (const i of edgeOrder) {
       const lines=wrap(edges[i][2],direction==='LR'?18:26)
       graph.setEdge(refs[i],{width:Math.max(...lines.map(l=>l.length))*8.3+20,height:lines.length*17+6,labelpos:'c',lines})
     }
@@ -132,8 +133,14 @@ export function arrange({nodes,edges,direction='TB'},lookup) {
     const result={...graph.graph(),boxes:[...keys.values()].map(k=>graph.node(k)),lines:refs.map(e=>graph.edge(e))}
     return Object.assign(result,conflicts(result))
   }
-  let best=candidate(false,false)
-  for (const options of [[true,false],[false,true],[true,true],[false,false,'UL'],[false,false,'UR']]) {
+  let best=candidate()
+  if (!best.blocked && !best.crossings) return best
+  // Keep outgoing branches together even if a contract lists their edges
+  // interleaved with other paths. Keep the original IDs for scenario selection.
+  const index=new Map(entries.map(([id],i)=>[id,i]))
+  const grouped=order.toSorted((a,b)=>index.get(edges[a][0])-index.get(edges[b][0]))
+  const reversed=order.toReversed()
+  for (const options of [[true],[false,grouped],[false,reversed],[true,reversed],[false,order,'UL'],[false,order,'UR']]) {
     if (!best.blocked && !best.crossings) break
     const alt=candidate(...options)
     if (alt.blocked<best.blocked || (alt.blocked===best.blocked && alt.crossings<best.crossings)) best=alt
