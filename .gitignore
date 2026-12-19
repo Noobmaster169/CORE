@@ -3,3 +3,11 @@ graphify-out/
 *.sqlite*
 *:Zone.Identifier
 evaluation/private/
+# Local installs, packaging output and workspace configuration
+/.agents/
+/.codex/
+/.aws/
+/releases/
+.env
+.env.*
+!.env.example

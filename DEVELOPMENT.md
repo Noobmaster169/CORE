@@ -20,7 +20,11 @@ The package script creates a clean distribution and installs it in an
 isolated Codex home and a temporary Git project. It checks both builders.
 The discovery test checks Codex's user and repository skill scopes with
 an isolated profile. Neither check changes your personal skills. It
-writes releases/core-0.8.0.tar.gz only after these checks succeed.
+writes `releases/core-0.0.8.tar.gz` only after these checks succeed. The
+command version in src/core.mjs determines the package name and directory.
+Use v0.0.8 for the Git tag. The previous 0.8.0 label was a numbering
+error. Keep generated archives out of Git and preserve earlier study
+evidence under its original names.
 
 ## Run the simulated order system
 

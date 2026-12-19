@@ -16,7 +16,7 @@ import {focus} from './graph.mjs'
 import {diagramText,focusText} from './system.mjs'
 import {publish} from './publish.mjs'
 
-const version = '0.8.0'
+const version = '0.0.8'
 const usage = `CORE ${version} · local repository guide
   core                              Show the system and its component tree
   core install-skill [--dry-run]    Make $core available across your Codex projects

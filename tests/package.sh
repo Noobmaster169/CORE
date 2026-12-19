@@ -2,28 +2,30 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p releases
-archive="$PWD/releases/core-0.8.0.tar.gz"
+release="core-$(./core --version)"
+archive="$PWD/releases/$release.tar.gz"
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
-mkdir -p "$temp/core-0.8.0/src" "$temp/core-0.8.0/skills/core/templates"
-mkdir -p "$temp/core-0.8.0/skills/core/agents"
-cp skills/core/agents/openai.yaml "$temp/core-0.8.0/skills/core/agents/"
-cp core QUICKSTART.md "$temp/core-0.8.0/"
-cp src/{core.mjs,analysis.mjs,overview.mjs,explorer.html.template,workflow.md} "$temp/core-0.8.0/src/"
-cp src/{contracts,graph,check-diagram,publish,system,diagram}.mjs "$temp/core-0.8.0/src/"
-mkdir "$temp/core-0.8.0/src/vendor"
-cp src/vendor/{js-yaml.cjs,LICENSE} "$temp/core-0.8.0/src/vendor/"
-cp skills/core/{SKILL,analyze,explain,design,implement,review}.md "$temp/core-0.8.0/skills/core/"
-cp skills/core/templates/{contract,decision,review}.md "$temp/core-0.8.0/skills/core/templates/"
-tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$temp/bundle.tar.gz" -C "$temp" core-0.8.0
+mkdir -p "$temp/${release}/src" "$temp/${release}/skills/core/templates"
+mkdir -p "$temp/${release}/skills/core/agents"
+cp skills/core/agents/openai.yaml "$temp/${release}/skills/core/agents/"
+cp core QUICKSTART.md "$temp/${release}/"
+cp src/{core.mjs,analysis.mjs,overview.mjs,explorer.html.template,workflow.md} "$temp/${release}/src/"
+cp src/{contracts,graph,check-diagram,publish,system,diagram}.mjs "$temp/${release}/src/"
+mkdir "$temp/${release}/src/vendor"
+cp src/vendor/{js-yaml.cjs,LICENSE} "$temp/${release}/src/vendor/"
+cp skills/core/{SKILL,analyze,explain,design,implement,review}.md "$temp/${release}/skills/core/"
+cp skills/core/templates/{contract,decision,review}.md "$temp/${release}/skills/core/templates/"
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$temp/bundle.tar.gz" -C "$temp" "$release"
 mkdir "$temp/clean"
 tar -xzf "$temp/bundle.tar.gz" -C "$temp/clean"
 cp -R fixtures/grid-replay "$temp/project"
 cd "$temp/project"
 git init -q
-tool="$temp/clean/core-0.8.0/core"
+tool="$temp/clean/${release}/core"
 # Install the skill from the unpacked release, independent of this repository.
 export CODEX_HOME="$temp/isolated home"
+test "$("$tool" --version)" = "${release#core-}"
 "$tool" install-skill
 skill="$CODEX_HOME/skills/core"
 test -f "$skill/agents/openai.yaml"
