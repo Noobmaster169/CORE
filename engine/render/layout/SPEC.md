@@ -17,21 +17,23 @@ design:
   approach: Choose the local diagram or use only known relationships. Include the parent path to navigate back.
   verification: Compare the diagram with the text tree and open a child from each branch.
   diagram:
-    question: Where do the boxes and arrows come from?
+    question: Which connections can the page show?
+    context: The page uses the flow described in the contract. If a flow is missing, it can only show the declared relationships.
+    direction: TB
+    inputs:
+      engine.graph: choose
+    outputs:
+      engine.render.svg: link
     nodes:
-      input: {at: [0, 0], label: One component, detail: Its contract and children, kind: file}
-      has: {at: [1, 0], label: 'Diagram supplied?', detail: Look in the part’s contract, kind: decision}
-      use: {at: [2, 0], label: Use its layout, detail: Keep the named connections}
-      fallback: {at: [0, 1], label: Show the known links, detail: Ownership or requirements}
-      svg: {at: [1, 1], label: Prepare a view, detail: Link to child diagrams}
-      page: {at: [2, 1], label: Embed in the page, detail: Repeat for every component, kind: file}
+      choose: {kind: decision, label: 'Flow described?', detail: Read the component design}
+      flow: {kind: read, label: Use the flow, detail: Include inherited connections}
+      fallback: {kind: read, label: Use declared links, detail: Show known owners or providers}
+      link: {kind: transform, label: Resolve the titles, detail: Link boxes by component ID}
     edges:
-    - [input, has, design]
-    - [has, use, 'yes']
-    - [has, fallback, 'no', split]
-    - [use, svg, layout, split]
-    - [fallback, svg, known links]
-    - [svg, page, one view]
+      - [choose, flow, Named transfers]
+      - [choose, fallback, No drawing]
+      - [flow, link, Data and conditions]
+      - [fallback, link, Structural links]
 depends_on:
 - engine.render.svg
 code:

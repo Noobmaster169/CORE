@@ -16,26 +16,79 @@ design:
   approach: Publication renders the checked model and calls generated in src/core.mjs. The guard fingerprints the old page body and compares it with the first-line marker. A mismatch blocks the write before the new and old bytes are compared.
   verification: Change a diagram question and rebuild in a temporary project. Repeat after editing the generated page and check that the saved bytes are preserved.
   diagram:
-    question: Can a rebuild overwrite a manual edit?
+    question: What happens if I edit the saved page?
+    context: Each saved page carries a fingerprint calculated from its contents. A change to the HTML breaks the match and blocks replacement.
+    direction: TB
+    inputs:
+      engine.render: exists
+    outputs:
+      page: finish
+      abort: protect
     nodes:
-      page: {at: [0, 0], label: New diagram, detail: Prepared in memory, kind: file}
-      guard: {at: [1, 0], label: 'Page already exists?', detail: Check .core/index.html, kind: decision}
-      create: {at: [2, 0], label: Save the first page, detail: Record its fingerprint, kind: file}
-      old: {at: [0, 1], label: Existing page, detail: Body and saved fingerprint, kind: file}
-      edited: {at: [1, 1], label: 'Fingerprint matches?', detail: Recompute from the body, kind: decision}
-      refuse: {at: [2, 1], label: Keep the edited page, detail: Report the conflict, kind: stop}
-      skip: {at: [0, 2], label: Skip the write, detail: Current page is up to date}
-      differs: {at: [1, 2], label: 'New diagram differs?', detail: Compare the two pages, kind: decision}
-      replace: {at: [2, 2], label: Replace the page, detail: Reload to see the change, kind: file}
+      exists: {kind: decision, label: 'Page already exists?', detail: Look for .core/index.html}
+      previous: {kind: store, label: Previous page, detail: Body and saved fingerprint}
+      match: {kind: decision, label: 'Does the body match?', detail: Recalculate the fingerprint}
+      protect: {kind: stop, label: Preserve manual edits, detail: Report the conflict}
+      diff: {kind: decision, label: 'New or changed?', detail: Compare new and saved bytes}
+      write: {kind: write, label: Save the new page, detail: Replace from a temporary file}
+      finish: {kind: display, label: Return the link, detail: Open in browser if requested}
     edges:
-    - [page, guard, ready to save]
-    - [guard, create, 'no']
-    - [guard, edited, 'yes']
-    - [old, edited, marker and body]
-    - [edited, refuse, 'no']
-    - [edited, differs, 'yes']
-    - [differs, skip, 'no']
-    - [differs, replace, 'yes']
+      - [exists, previous, 'Yes, read the saved page']
+      - [exists, diff, No current page]
+      - [previous, match, Body and fingerprint]
+      - [match, protect, Mismatch]
+      - [match, diff, Intact]
+      - [diff, write, Yes]
+      - [diff, finish, 'Same, skip the write']
+      - [write, finish, Saved]
+    scenarios:
+    - name: First build
+      given: No previous page.
+      expect: Create the diagram.
+      path:
+      - engine.render
+      - exists
+      - diff
+      - write
+      - finish
+      - page
+      observed: The page was created.
+    - name: Manual edit
+      given: The saved body no longer matches its fingerprint.
+      expect: Keep the edited page.
+      path:
+      - engine.render
+      - exists
+      - previous
+      - match
+      - protect
+      - abort
+      observed: Replacement was blocked.
+    - name: Changed contract
+      given: New page contents and an intact saved copy.
+      expect: Replace the page.
+      path:
+      - engine.render
+      - exists
+      - previous
+      - match
+      - diff
+      - write
+      - finish
+      - page
+      observed: The new diagram appeared.
+    - name: No changes
+      given: The old and new pages are identical.
+      expect: Skip the write.
+      path:
+      - engine.render
+      - exists
+      - previous
+      - match
+      - diff
+      - finish
+      - page
+      observed: The modification time stayed the same.
 depends_on:
 - engine.render.layout
 code:

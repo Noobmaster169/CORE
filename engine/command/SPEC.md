@@ -19,26 +19,22 @@ design:
     can use older reports.
   verification: Request help and then a map in a copy with a missing component.
   diagram:
-    question: Which requests can change the diagram?
+    question: Which files can enter the build?
+    context: Git supplies the inventory. If there is no checkout, the builder asks Git to apply ignore rules to the folder.
+    direction: TB
+    inputs:
+      agent: select
+    outputs:
+      engine.reader: scope
     nodes:
-      request: {at: [0, 0], label: Terminal request, detail: ./core and its arguments, kind: actor}
-      early: {at: [1, 0], label: 'Help or version?', detail: Check before scanning, kind: decision}
-      usage: {at: [2, 0], label: Print and exit, detail: No scan required}
-      fail: {at: [0, 1], label: Stop discovery, detail: Skip files if Git fails, kind: stop}
-      git: {at: [1, 1], label: Ask Git for file names, detail: Apply project exclusions}
-      model: {at: [2, 1], label: Load the project, detail: Check the contracts}
-      read: {at: [0, 2], label: Read only, detail: Print the answer and exit}
-      write: {at: [1, 2], label: 'Build requested?', detail: view or analyze, kind: decision}
-      publish: {at: [2, 2], label: Prepare the diagram, detail: Dry run leaves files alone}
+      select: {kind: read, label: Locate the project, detail: Use the selected folder}
+      git: {kind: read, label: Ask Git for paths, detail: Include eligible new files}
+      scope: {kind: transform, label: Filter file names, detail: Skip secrets and build output}
+      error: {kind: stop, label: Stop discovery, detail: Do not scan unfiltered}
     edges:
-    - [request, early, arguments]
-    - [early, usage, 'yes']
-    - [early, git, view or read request]
-    - [git, model, file list]
-    - [git, fail, Git fails]
-    - [model, write, checked parts, split]
-    - [write, read, 'no']
-    - [write, publish, 'yes']
+      - [select, git, Project folder]
+      - [git, scope, Tracked and visible paths]
+      - [git, error, Inventory unavailable]
 depends_on:
 - engine.reader
 - engine.graph
@@ -53,6 +49,6 @@ code:
 status: implemented
 ---
 
-# Command routing
+# File discovery
 
 The choice of command keeps a question about the system from inadvertently rewriting it.

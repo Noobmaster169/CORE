@@ -7,33 +7,45 @@ contract:
   provides: [A structurally checked drawing or an explanation of the broken connection.]
   inputs: One component's diagram, the project IDs and the component's children.
   outputs: Permission to draw or a build error identifying the diagram.
-  state: Keeps a table of occupied cells and neighbors during the check.
-  error_behavior: ["A missing child, a disconnected drawing or a line through a box stops publication."]
-  acceptance_criteria: [An arrow through a third box leaves the last saved diagram intact.]
+  state: "Keeps track of neighbors and parent exchanges during validation."
+  error_behavior: ["Missing children, disconnected drawings and broken boundary connections stop publication."]
+  acceptance_criteria: [A missing connection to a parent input leaves the last saved diagram intact.]
 design:
-  approach: Match boxes to component IDs and check the cells along each line. Follow connections in either direction from one box to find disconnected pieces.
-  verification: Move a box into the path of an arrow and run view on the modified project.
+  approach: "Resolve inherited transfers, verify endpoint identities and confirm each scenario follows a real directed path."
+  verification: "Remove an input mapping or reverse a scenario step and check that the previous page survives."
   diagram:
-    question: What makes a drawing fail validation?
+    question: Does each view tell the same story as its parent?
+    context: A component must account for each incoming and outgoing arrow. Scenarios can only follow connections that exist.
+    direction: TB
+    inputs:
+      needs: match
+    outputs:
+      ready: paths
+      error: reject
     nodes:
-      input: {at: [0, 0], label: One diagram, detail: Boxes and labeled arrows, kind: file}
-      parts: {at: [1, 0], label: 'All children shown?', detail: Match by component ID, kind: decision}
-      missing: {at: [2, 0], label: Reject the diagram, detail: Name the missing part, kind: stop}
-      collision: {at: [0, 1], label: Reject the layout, detail: Name the blocked path, kind: stop}
-      path: {at: [1, 1], label: 'Paths clear?', detail: Check for boxes in the way, kind: decision}
-      walk: {at: [2, 1], label: Follow the links, detail: Walk in either direction}
-      pass: {at: [0, 2], label: Accept the drawing, detail: Meaning still needs review, kind: file}
-      all: {at: [1, 2], label: 'All boxes reached?', detail: Start at the first arrow, kind: decision}
-      island: {at: [2, 2], label: Reject the drawing, detail: Name a disconnected box, kind: stop}
+      match: {kind: decision, label: 'Do the boundaries match?', detail: Check parent inputs and outputs}
+      linked: {kind: decision, label: 'Is everything connected?', detail: Find missing or isolated parts}
+      paths: {kind: decision, label: 'Are the routes possible?', detail: Follow each scenario in order}
+      reject: {kind: stop, label: Reject the drawing, detail: Name the conflicting link}
     edges:
-      - [input, parts, child IDs]
-      - [parts, missing, 'no']
-      - [parts, path, 'yes']
-      - [path, collision, 'no']
-      - [path, walk, 'yes']
-      - [walk, all, visited boxes, split]
-      - [all, pass, 'yes']
-      - [all, island, 'no']
+      - [match, linked, Same transfers]
+      - [match, reject, Missing entry or exit]
+      - [linked, paths, Connected view]
+      - [linked, reject, Missing or isolated box]
+      - [paths, reject, Impossible route]
+    scenarios:
+      - name: Missing input
+        given: A parent sends data the child never receives.
+        expect: Reject the view and identify the missing input.
+        path: [needs, match, reject, error]
+      - name: Impossible route
+        given: A scenario goes against a one-way arrow.
+        expect: Reject the scenario before publishing.
+        path: [needs, match, linked, paths, reject, error]
+      - name: Complete path
+        given: All boundary connections and scenario steps exist.
+        expect: Pass the checked drawing back to the builder.
+        path: [needs, match, linked, paths, ready]
 depends_on: []
 code: [src/check-diagram.mjs]
 status: implemented
@@ -41,4 +53,4 @@ status: implemented
 
 # Diagram checks
 
-A build can catch a missing link or a blocked path. Only a comparison with the running service can tell whether an arrow carries the right information.
+A structural check catches a missing route. Comparing the diagram with the project establishes what actually travels along that route.

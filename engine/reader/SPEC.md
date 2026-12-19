@@ -18,26 +18,24 @@ design:
     design.
   verification: Load a renamed component and inspect its consumers.
   diagram:
-    question: Which project files define a component?
+    question: How does a file become a component?
+    context: The reader looks at the structured header of each SPEC.md. The ID keeps references stable when the display name changes.
+    direction: TB
+    inputs:
+      engine.command: pick
+      specs: pick
+    outputs:
+      engine.graph: collect
+      engine.compatibility: collect
     nodes:
-      input: {at: [0, 0], label: Project files, detail: From Git, kind: file}
-      read: {at: [1, 0], label: Open each SPEC.md, detail: Read the top section}
-      bad: {at: [2, 0], label: Stop the build, detail: Identify the invalid file, kind: stop}
-      ignore: {at: [0, 1], label: Ordinary prose, detail: Creates no component}
-      meta: {at: [1, 1], label: 'Part declared?', detail: Check identity and kind, kind: decision}
-      record: {at: [2, 1], label: Component record, detail: 'Owner, rules, dependencies', kind: file}
-      owners: {at: [0, 2], label: Check source owners, detail: Reject conflicting claims}
-      engine.graph: {at: [1, 2], detail: Validate the hierarchy}
-      rules: {at: [2, 2], label: Shared constraints, detail: ARCHITECTURE.md, kind: file}
+      pick: {kind: read, label: Read specifications, detail: Find SPEC.md and shared rules}
+      parse: {kind: transform, label: Parse the header, detail: 'Read ID, owner and promise'}
+      bad: {kind: stop, label: Reject malformed data, detail: Identify the broken file}
+      collect: {kind: decision, label: 'Any parts declared?', detail: Ignore ordinary prose}
     edges:
-    - [input, read, file names]
-    - [read, meta, header fields]
-    - [read, bad, malformed header]
-    - [meta, ignore, 'no']
-    - [meta, record, 'yes']
-    - [record, engine.graph, parts, split]
-    - [rules, engine.graph, shared rules]
-    - [engine.graph, owners, owner hierarchy]
+      - [pick, parse, File contents]
+      - [parse, bad, Invalid header]
+      - [parse, collect, Recognized records]
 depends_on:
 - engine.graph
 code:

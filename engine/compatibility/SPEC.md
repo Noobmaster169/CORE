@@ -17,20 +17,22 @@ design:
   approach: When the system has no structured contracts the older commands can still read the earlier material. A real system model takes priority.
   verification: Use a temporary project containing only the previous walkthrough format.
   diagram:
-    question: What if the project has no component contracts?
+    question: What if there are no component contracts?
+    context: Older projects can contain a saved overview or a walkthrough. These do not establish a component hierarchy.
+    direction: TB
+    inputs:
+      engine.reader: find
+    outputs:
+      legacy: build
     nodes:
-      request: {at: [0, 0], label: View requested}
-      overview: {at: [1, 0], label: 'Saved overview?', detail: Check older project data, kind: decision}
-      old: {at: [2, 0], label: Earlier reading page, detail: May also have a walkthrough, kind: file}
-      stop: {at: [0, 1], label: No diagram to show, detail: Ask the agent to model it, kind: stop}
-      design: {at: [1, 1], label: 'Old walkthrough?', detail: Look for design.json, kind: decision}
-      legacy: {at: [2, 1], label: Walkthrough page, detail: Saved sequence of steps, kind: file}
+      find: {kind: read, label: Read earlier data, detail: Look for an overview or design}
+      available: {kind: decision, label: 'Anything to display?', detail: Check the older formats}
+      build: {kind: transform, label: Rebuild the old view, detail: Use the existing format}
+      stop: {kind: stop, label: No page to show, detail: Ask for a system diagram}
     edges:
-    - [request, overview, no contracts]
-    - [overview, old, 'yes']
-    - [overview, design, 'no']
-    - [design, legacy, 'yes']
-    - [design, stop, 'no']
+      - [find, available, Saved material]
+      - [available, build, Overview or walkthrough]
+      - [available, stop, Neither exists]
 depends_on: []
 code:
 - src/analysis.mjs

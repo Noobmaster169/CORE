@@ -26,29 +26,70 @@ design:
   - engine.compatibility
   runtime: Your computer
   diagram:
-    question: What happens when the agent builds the diagram?
+    question: When does the builder replace the diagram?
+    context: The builder reads saved descriptions, resolves the links between parts and prepares a page before touching the previous copy.
+    direction: TB
+    inputs:
+      agent: engine.command
+      specs: engine.reader
+    outputs:
+      page: engine.publisher
+      failure: abort
     nodes:
-      git: {at: [0, 0], label: Git, detail: Eligible project paths, kind: actor}
-      engine.command: {at: [1, 0], detail: Handle the view command}
-      engine.compatibility: {at: [2, 0], detail: Read older projects}
-      engine.reader: {at: [1, 1], detail: Read SPEC.md files}
-      invalid: {at: [0, 2], label: Invalid model, detail: Any old page stays on disk, kind: stop}
-      engine.graph: {at: [1, 2], detail: Check who owns or needs what}
-      engine.render: {at: [2, 2], detail: Draw each part and its links}
-      files: {at: [0, 3], label: Saved diagram, detail: .core/index.html, kind: file}
-      engine.publisher: {at: [1, 3], detail: Protect manual edits}
-      protected: {at: [2, 3], label: Build stops, detail: Edited page stays on disk, kind: stop}
+      engine.command: {kind: read, detail: Find the project files}
+      engine.reader: {kind: read, detail: Extract parts and rules}
+      engine.graph: {kind: decision, detail: Match owners and dependencies}
+      engine.render: {kind: transform, detail: Draw a view for every part}
+      engine.publisher: {kind: write, detail: Check the existing page}
+      engine.compatibility: {kind: read, detail: Look for earlier project data}
+      legacy: {kind: display, label: Earlier view, detail: Only for older projects}
+      abort: {kind: stop, label: Keep the last page, detail: Report what blocked the build}
     edges:
-    - [engine.command, git, ask for files]
-    - [git, engine.reader, file names, vh]
-    - [engine.command, engine.reader, project folder]
-    - [engine.reader, engine.compatibility, no contracts, hv]
-    - [engine.reader, engine.graph, parts & connections]
-    - [engine.graph, invalid, invalid relationships]
-    - [engine.graph, engine.render, checked parts]
-    - [engine.render, engine.publisher, new HTML, split]
-    - [engine.publisher, files, save or reuse]
-    - [engine.publisher, protected, saved page was edited]
+      - [engine.command, engine.reader, Eligible file names]
+      - [engine.reader, engine.graph, Component records]
+      - [engine.reader, engine.compatibility, No component records]
+      - [engine.compatibility, legacy, Earlier report if available]
+      - [engine.graph, engine.render, Connected model]
+      - [engine.graph, abort, Invalid relationship]
+      - [engine.render, engine.publisher, New HTML page]
+      - [engine.publisher, abort, Manual edit found]
+    scenarios:
+    - name: Refresh
+      given: A contract changes and the saved page is intact.
+      expect: Replace the page with the new diagram.
+      path:
+      - agent
+      - engine.command
+      - engine.reader
+      - engine.graph
+      - engine.render
+      - engine.publisher
+      - page
+      observed: The updated question appeared.
+    - name: Missing part
+      given: A component requires an unknown ID.
+      expect: Stop before rendering.
+      path:
+      - agent
+      - engine.command
+      - engine.reader
+      - engine.graph
+      - abort
+      - failure
+      observed: The saved file stayed unchanged.
+    - name: Manual edit
+      given: Someone edited the previous HTML.
+      expect: Keep their correction.
+      path:
+      - agent
+      - engine.command
+      - engine.reader
+      - engine.graph
+      - engine.render
+      - engine.publisher
+      - abort
+      - failure
+      observed: The edited bytes survived.
 depends_on: []
 code:
 - core

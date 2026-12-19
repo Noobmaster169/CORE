@@ -15,18 +15,26 @@ with tempfile.TemporaryDirectory() as project, sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':900})
         assert page.evaluate('document.body.scrollWidth<=window.innerWidth')
         if width<1000:
-            fit=page.locator('section:visible .fit')
-            fit.check()
+            fit=page.locator('section:visible .fit + label')
             assert page.locator('section:visible .canvas').evaluate('d=>d.scrollWidth<=d.clientWidth')
-            fit.uncheck()
+            fit.click()
+            assert page.locator('section:visible .fit').is_checked()
+            fit.click()
         for target in ('engine','engine.graph','engine.graph.diagram','engine',
-                       'engine.render','engine.render.svg','core','agent','agent.investigate',
-                       'engine.publisher','core'):
+                       'engine.render','engine.render.svg','core','agent','agent.investigate','core',
+                       'engine','engine.publisher','core'):
             page.locator('section:visible a[href="#node-'+target+'"]').first.click()
             assert page.locator('section:visible').count()==1
             assert page.locator('section:visible').get_attribute('id')=='node-'+target
             assert page.locator('section:visible svg .edge').count()>0
             assert page.evaluate('document.body.scrollWidth<=window.innerWidth')
+        page.locator('section:visible a[href="#node-engine"]').click()
+        engine=page.locator('section:visible')
+        engine.locator('label',has_text='Missing part').click()
+        assert 'unknown ID' in engine.locator('.result:visible').inner_text()
+        assert engine.locator('a[href="#node-engine.render"] .box').evaluate("el=>getComputedStyle(el).opacity")=='0.19'
+        engine.locator('label',has_text='All paths').click()
+        assert engine.locator('.result:visible').count()==0
         for section in page.locator('section').all():
             page.evaluate('(id)=>{location.hash=id}', section.get_attribute('id'))
             assert section.is_visible()

@@ -17,22 +17,21 @@ design:
   approach: Follow a real input to the point that changes the result. Keep the new contract identical across two rebuilds and vary whether the saved page was edited.
   verification: Compare a successful refresh with a blocked refresh after editing the saved page.
   diagram:
-    question: How do we know who protects a manual edit?
+    question: Where does an input change the result?
+    context: Follow the running code from its entry point to the first decision that changes what another part sees.
+    direction: TB
+    inputs:
+      request: entry
+      source: entry
+    outputs:
+      agent.change: owner
     nodes:
-      call: {at: [0, 0], label: Follow the request, detail: ./core view}
-      engine.command: {at: [1, 0], detail: Run the same command twice}
-      engine.reader: {at: [2, 0], detail: Use the same new contract}
-      checks: {at: [0, 1], label: Try two inputs, detail: Vary the saved page only}
-      decision: {at: [1, 1], label: 'Who stops the write?', detail: Trace both results, kind: decision}
-      engine.publisher: {at: [2, 1], detail: Checks the saved page}
-      finding: {at: [1, 2], label: Publication decides, detail: The edited page survives, kind: file}
+      entry: {kind: read, label: Find the entry point, detail: 'Which call accepts this input?'}
+      trace: {kind: transform, label: Follow the value, detail: Track reads and writes}
+      owner: {kind: decision, label: Identify the owner, detail: 'Which part chooses the result?'}
     edges:
-    - [call, engine.command, request]
-    - [engine.command, engine.reader, file list]
-    - [engine.reader, engine.publisher, same checked model]
-    - [engine.publisher, decision, write or refuse]
-    - [checks, decision, compare]
-    - [decision, finding, only one run writes]
+      - [entry, trace, Input and caller]
+      - [trace, owner, State before and after]
 depends_on:
 - engine.command
 code:
@@ -42,6 +41,6 @@ code:
 status: implemented
 ---
 
-# Investigation
+# Trace the request
 
-The two inputs distinguish an actual decision from a coincidence.
+Following a value across boundaries lets the agent separate a caller from the component that owns a decision.

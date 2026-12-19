@@ -21,20 +21,20 @@ design:
   - engine.render.svg
   runtime: Inside the local command
   diagram:
-    question: How does a component open into another diagram?
+    question: How does each component open into its own view?
+    context: Every diagram lives in one file. A link selects its destination by component ID, so the browser needs no server.
+    direction: TB
+    inputs:
+      engine.graph: engine.render.layout
+    outputs:
+      engine.publisher: embed
     nodes:
-      graph: {at: [0, 0], label: Verified connections, detail: Owners and dependencies, kind: file}
-      engine.render.layout: {at: [1, 0], detail: Choose each part’s diagram}
-      engine.render.svg: {at: [2, 0], detail: Draw shapes and arrows}
-      read: {at: [0, 1], label: Select a dark box, detail: The address changes locally, kind: actor}
-      target: {at: [1, 1], label: Show the linked view, detail: Keep a link to the parent}
-      file: {at: [2, 1], label: One HTML file, detail: All diagrams embedded, kind: file}
+      engine.render.layout: {kind: read, detail: Choose the component flow}
+      engine.render.svg: {kind: transform, detail: Route and label the arrows}
+      embed: {kind: write, label: Assemble the page, detail: Embed diagrams and links}
     edges:
-    - [graph, engine.render.layout, components]
-    - [engine.render.layout, engine.render.svg, boxes and links]
-    - [engine.render.svg, file, vector drawings]
-    - [file, target, linked diagrams]
-    - [read, target, box link]
+      - [engine.render.layout, engine.render.svg, 'Nodes, roles and transfers']
+      - [engine.render.svg, embed, One drawing per part]
 depends_on:
 - engine.render.layout
 code:

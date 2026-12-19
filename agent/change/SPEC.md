@@ -17,23 +17,21 @@ design:
   approach: Trace both directions. The parents explain why the rule exists. The consumers reveal which other outcomes depend on it.
   verification: Rename a display title in a copy. Then remove a required identity instead.
   diagram:
-    question: When does renaming a box break links?
+    question: Does a changed rule still meet its promise?
+    context: Follow each consumer of the changed data. A different result can mean the contract is stale or the code is wrong.
+    direction: TB
+    inputs:
+      agent.investigate: find
+    outputs:
+      save: match
+      mismatch: match
     nodes:
-      change: {at: [0, 0], label: Proposed change, detail: Rename a diagram box, kind: actor}
-      owner: {at: [1, 0], label: Find its owner, detail: Read the component contract}
-      callers: {at: [2, 0], label: Find affected parts, detail: Find who refers to this ID}
-      keep: {at: [0, 1], label: Label only, detail: Old links still work}
-      identity: {at: [1, 1], label: 'Did its ID change?', detail: Links use a permanent ID, kind: decision}
-      verify: {at: [0, 2], label: Rebuild and compare, detail: Check both outcomes}
-      broken: {at: [1, 2], label: References break, detail: Repair each use of the old ID, kind: stop}
+      find: {kind: read, label: Find the promise, detail: Read the existing contract}
+      uses: {kind: read, label: Follow consumers, detail: Find who relies on this result}
+      match: {kind: decision, label: 'Do they still agree?', detail: Compare with approved intent}
     edges:
-    - [change, owner, affected rule]
-    - [owner, callers, component ID]
-    - [callers, identity, references, vh]
-    - [identity, keep, 'no']
-    - [identity, broken, 'yes']
-    - [keep, verify, same links]
-    - [broken, verify, repair links]
+      - [find, uses, Promised result]
+      - [uses, match, Observed effects]
 depends_on:
 - agent.investigate
 - engine.command
@@ -47,6 +45,6 @@ code:
 status: implemented
 ---
 
-# Change review
+# Check the change
 
 Changing a label and changing an identity can look equally small in a text editor. Only the second can break links.

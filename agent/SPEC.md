@@ -21,27 +21,25 @@ design:
   - agent.change
   runtime: Guidance loaded by a coding assistant
   diagram:
-    question: How does the agent find the parts of a service?
+    question: What does the agent record about a request?
+    context: The skill tells the agent how to find the rule that changes the result. Each decision belongs to one part.
+    direction: TB
+    inputs:
+      request: agent.investigate
+      source: agent.investigate
+    outputs:
+      specs: save
+      engine: save
     nodes:
-      request: {at: [0, 0], label: Type $core, detail: In an open Codex project, kind: actor}
-      agent.investigate: {at: [1, 0], detail: Trace the real request}
-      evidence: {at: [2, 0], label: Code & checks, detail: 'Callers, data and outcomes', kind: file}
-      choice: {at: [1, 1], label: 'Does the code match?', detail: Compare intent with behavior, kind: decision}
-      conflict: {at: [0, 2], label: Explain the difference, detail: Keep the intended rule, kind: stop}
-      agent.change: {at: [1, 2], detail: Check affected parts}
-      record: {at: [2, 2], label: Component contract, detail: 'Owner, rule and dependencies', kind: file}
-      engine: {at: [1, 3], detail: Check the saved connections}
-      page: {at: [0, 3], label: Link to diagram, detail: Open .core/index.html, kind: file}
+      agent.investigate: {kind: read, detail: Follow a real input}
+      agent.change: {kind: decision, detail: Check the impact on callers}
+      mismatch: {kind: stop, label: Flag the disagreement, detail: Retain the approved rule}
+      save: {kind: write, label: Record the flow, detail: Update the owning contract}
     edges:
-    - [request, agent.investigate, starts a trace]
-    - [evidence, agent.investigate, provides evidence]
-    - [agent.investigate, choice, observed outcome]
-    - [choice, conflict, 'no', hv]
-    - [choice, agent.change, 'yes']
-    - [conflict, agent.change, owner decides]
-    - [agent.change, record, save the rule]
-    - [record, engine, parts and rules, vh]
-    - [engine, page, build succeeds]
+      - [agent.investigate, agent.change, Observed input and result]
+      - [agent.change, save, Agreed behavior]
+      - [agent.change, mismatch, Intent and behavior differ]
+      - [mismatch, save, Record both until resolved]
 depends_on:
 - engine
 code:

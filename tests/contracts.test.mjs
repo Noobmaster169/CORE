@@ -109,7 +109,6 @@ test('a diagram in an installed project checks drawing errors before replacing t
     ['desk, records,','desk, missing,',/invalid endpoint/],
     ['[1, 0]','[2, 0]',/overlaps/],
     ['[1, 0]','[-1, 0]',/invalid position/],
-    ['borrower, desk','borrower, records',/crosses desk/],
     ['kind: actor','kind: bad',/unknown shape/],
     ['records: {at','copies: {label: Copies, at',/missing child records/],
     ['    edges:', '      unknown: {at: [1, 1]}\n    edges:',/unknown component/],
@@ -120,7 +119,72 @@ test('a diagram in an installed project checks drawing errors before replacing t
     await assert.rejects(run('view'),reason)
     assert.equal(read(page),html)
   }
+  // A former grid crossing is rerouted without changing the meaning of the edge.
+  write('SPEC.md',initial.replace('borrower, desk','borrower, records'))
+  await run('view')
+  assert.notEqual(read(page),html)
   // A return arrow is a data flow. It does not reverse the dependency.
   write('SPEC.md',initial.replace('---\n# Library',"    - [records, desk, loan]\n---\n# Library"))
   await run('validate')
+})
+
+test('parent transfers and scenario routes stay consistent after a contract changes',async t=>{
+  const {run,read,write}=sample(t)
+  await run('init','--apply')
+  const parent=read('SPEC.md').replace('design: {children: [desk, records]}',`design:
+  children: [desk, records]
+  diagram:
+    question: Where does a loan start?
+    nodes:
+      visitor: {kind: actor, label: Borrower}
+      desk: {kind: read}
+      records: {kind: store}
+    edges:
+      - [visitor, desk, loan application]
+      - [desk, records, reservation]`)
+  const desk=read('desk/SPEC.md').replace('design: {children: [desk.loan]}',`design:
+  children: [desk.loan]
+  diagram:
+    question: Can we issue the loan?
+    inputs: {visitor: check}
+    outputs: {records: desk.loan}
+    nodes:
+      check: {kind: decision, label: 'Eligible?'}
+      desk.loan: {kind: write}
+      stop: {kind: stop, label: No loan}
+    edges:
+      - [check, desk.loan, eligible]
+      - [check, stop, ineligible]
+    scenarios:
+      - name: '<script>'
+        given: A valid card
+        expect: 'Issue & reserve'
+        path: [visitor, check, desk.loan, records]`)
+  write('SPEC.md',parent)
+  write('desk/SPEC.md',desk)
+  const {page}=await run('view')
+  const html=read(page)
+  assert.match(html,/No scenario covers Eligible\? → ineligible/)
+  assert.match(html,/No observation recorded/)
+  assert.match(html,/Issue &amp; reserve/)
+  assert.doesNotMatch(html,/<script>/)
+  assert.match(html,/&lt;script&gt;/)
+  assert.equal(html.match(/>loan application</g).length,2)
+  write('SPEC.md',parent.replace('loan application','renewal request'))
+  await run('view')
+  const latest=read(page)
+  assert.equal(latest.match(/>renewal request</g).length,2)
+  for (const [from,to,why] of [
+    ['inputs: {visitor: check}','inputs: {}',/missing inputs/],
+    ['visitor: check','visitor: missing',/unknown local endpoint/],
+    ['records: desk.loan','elsewhere: desk.loan',/missing outputs/],
+    ['records: desk.loan','records: desk.loan, extra: check',/do not match parent/],
+    ['check, desk.loan, eligible','desk.loan, check, eligible',/no directed route/],
+    ['visitor, check, desk.loan, records','visitor, check, stop, records',/impossible scenario/],
+    ['expect:','unrecognized:',/each scenario needs/]
+  ]) {
+    write('desk/SPEC.md',desk.replace(from,to))
+    await assert.rejects(run('view'),why)
+    assert.equal(read(page),latest)
+  }
 })

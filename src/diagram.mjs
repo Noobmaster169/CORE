@@ -1,94 +1,151 @@
-// Draw a single level. All positions are grid cells, never raw SVG from a project.
+// Compute the drawing at build time. The offline document only needs SVG and CSS.
+import {Graph,layout} from './vendor/dagre.mjs'
+
 export const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export const phrase=value=>Array.isArray(value)?value.map(phrase).join(' '):
   value && typeof value==='object'?Object.entries(value).map(([k,v])=>k+' — '+phrase(v)).join(' '):String(value??'')
 export const promise=n=>phrase(n.contract.purpose || n.contract.provides)
 
-const width=276, height=94, dx=436,dy=184
-const inset=20
-const cx=i=>inset+width/2+i*dx
-const cy=i=>inset+height/2+i*dy
-function wrap(value,limit,maxLines) {
+const labels={action:'Process',actor:'Actor',file:'Document',store:'Store',read:'Read',write:'Write',
+  transform:'Transform',decision:'Decision',display:'Display',stop:'Stop',part:'Component'}
+const icons={
+  action:'M2 8h12M9 3l5 5-5 5',actor:'M2 15a6 6 0 0 1 12 0M11 4a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  file:'M3 1h6l4 4v10H3zM9 1v5h4M6 9h4M6 12h4',store:'M1 4a7 3 0 1 0 14 0 7 3 0 1 0-14 0v8a7 3 0 0 0 14 0V4M1 8a7 3 0 0 0 14 0',
+  read:'M11 6a5 5 0 1 1-10 0 5 5 0 1 1 10 0M10 10l5 5',write:'M2 11L12 1l3 3-10 10-4 1zM10 3l3 3',
+  transform:'M1 5h13l-3-3M15 11H2l3 3',decision:'M8 1l7 7-7 7-7-7z',
+  display:'M1 2h14v10H1zM8 12v3M5 15h6',stop:'M4 1h8l3 3v8l-3 3H4l-3-3V4zM5 8h6',
+  part:'M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z'
+}
+
+// Reserve space for the labels before ranking the graph, including long words.
+function wrap(value,limit) {
   const lines=[]
-  const words=String(value).trim().split(/\s+/)
-  const chunk=new RegExp('.{1,'+limit+'}','gu')
-  for (const word of words.flatMap(word=>word.match(chunk)||[])) {
-    const i=lines.length-1
-    if (i<0 || lines[i].length+1+word.length>limit) lines.push(word)
-    else lines[i]+=' '+word
-  }
-  if (lines.length>maxLines) {
-    lines.length=maxLines
-    lines[maxLines-1]=lines[maxLines-1].slice(0,limit-1)+'…'
+  for (const word of String(value).trim().split(/\s+/)) {
+    const last=lines.length-1
+    if (last>=0 && lines[last].length+1+word.length<=limit) lines[last]+=' '+word
+    else for (let i=0;i<word.length;i+=limit) lines.push(word.slice(i,i+limit))
   }
   return lines
 }
-function text(lines,x,y,cls,step=18) {
+function text(lines,x,y,cls,step) {
   return lines.map((line,i)=>`<text class="${cls}" x="${x}" y="${y+i*step}">${escape(line)}</text>`).join('')
 }
-
-function shape(id,node,part) {
-  const [col,row]=node.at
-  const x=cx(col), y=cy(row)
-  const kind=part?'part':node.kind||'action'
-  const title=part?.title||node.label
-  const lines=wrap(title,24,node.detail?2:3)
-  const subtitle=node.detail?wrap(node.detail,31,4-lines.length):[]
-  const top=y-(lines.length*22+subtitle.length*18)/2+16
-  const block=kind==='decision'
-    ? '<path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/>'
-    : kind==='file'
-      ? '<path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/>'
-      : '<rect x="-138" y="-47" width="276" height="94" rx="'+(kind==='actor'?46:13)+'"/>'
-  const marker=part?'<path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/>':''
-  const full=[...lines,...subtitle].some(line=>line.endsWith('…'))
-    ? '<title>'+escape([title,node.detail].filter(Boolean).join(' — '))+'</title>':''
-  const content=`<g class="box ${kind}">${full}<g transform="translate(${x} ${y})">${block}${marker}</g>${text(lines,x,top,'title',22)}${text(subtitle,x,top+lines.length*22+1,'detail')}</g>`
-  // Older WebKit treats a bare SVG fragment as an animation target.
-  return part?`<a href="#node-${id}" xlink:href="./index.html#node-${id}" aria-label="Inside ${escape(title)}">${content}</a>`:content
+function measure(id,node,part) {
+  const kind=node.kind || (part?'part':'action')
+  const label=part?.title || node.label
+  const title=wrap(label,23)
+  const detail=node.detail?wrap(node.detail,30):[]
+  const role=node.boundary || labels[kind]
+  const width=Math.max(222,...title.map(l=>l.length*10.5+44),...detail.map(l=>l.length*8.2+44))
+  const height=48+title.length*22+detail.length*18+(kind==='store'?20:0)
+  return {id,kind,role,label,title,detail,width,height,link:!!part}
 }
 
-// Straight links use the gap between cells. A turn runs through an empty
-// corner, with the label on its horizontal segment.
-function arrow(nodes,[from,to,caption,turn='vh'],paired) {
-  const a=nodes[from],b=nodes[to]
-  const [x1,y1]=[cx(a.at[0]),cy(a.at[1])]
-  const [x2,y2]=[cx(b.at[0]),cy(b.at[1])]
-  const sx=Math.sign(x2-x1),sy=Math.sign(y2-y1)
-  const w=n=>n.kind==='decision'?146:139
-  const bend=sx && sy
-  const firstX=!sy || (bend && turn==='hv')
-  const lastX=!sy || (bend && turn==='vh')
-  const offset=turn==='split'?sx*84:0
-  // Give requests and replies separate lines and labels.
-  const laneX=paired&&!sx?sy*68:0
-  const laneY=paired&&!sy?-sx*20:0
-  const ax=x1+(firstX?sx*w(a):offset)+laneX, ay=y1+(firstX?0:sy*48)+laneY
-  const bx=x2-(lastX?sx*(w(b)+3):offset)+laneX, by=y2-(lastX?0:sy*51)+laneY
-  let d='M'+ax+' '+ay
-  const mid=(y1+y2)/2
-  if (bend && turn==='split') {
-    d+=` V${mid-sy*12} Q${ax} ${mid} ${ax+sx*12} ${mid} H${bx-sx*12} Q${bx} ${mid} ${bx} ${mid+sy*12}`
-  } else if (bend) {
-    d+=firstX?` H${bx-sx*12} Q${bx} ${ay} ${bx} ${ay+sy*12}`:` V${by-sy*12} Q${ax} ${by} ${ax+sx*12} ${by}`
+function outline(kind,w,h) {
+  if (kind==='decision') return `<path d="M16 0 H${w-16} L${w} ${h/2} ${w-16} ${h} H16 L0 ${h/2}Z"/>`
+  if (kind==='store') return `<path d="M0 10 Q0 0 ${w/2} 0 T${w} 10 V${h-10} Q${w} ${h} ${w/2} ${h} T0 ${h-10}Z M0 10 Q0 20 ${w/2} 20 T${w} 10"/>`
+  if (kind==='file') return `<path d="M0 0 H${w-18} L${w} 18 V${h} H0Z M${w-18} 0 V18 H${w}"/>`
+  return `<rect width="${w}" height="${h}" rx="${kind==='actor'?h/2:12}"/>`
+}
+
+function shape(b,i) {
+  const {width:w,height:h,kind,role,id,title,detail,link,x,y}=b
+  const line=kind==='store'?41:24
+  const iconX=w/2-role.length*3.8-14
+  const marker=link?`<path class="more" d="M${w-35} ${line-9} h11 v11 m0 -11 -11 11"/>`:''
+  const content=`<g class="box ${kind}${link?' linked':''}" data-box="${i}" transform="translate(${x-w/2} ${y-h/2})">
+<g class="outline">${outline(kind,w,h)}</g>
+<path class="symbol" transform="translate(${iconX} ${line-12}) scale(.87)" d="${icons[kind]}"/>
+<text class="role" x="${w/2+10}" y="${line}">${escape(role.toUpperCase())}</text>${marker}
+${text(title,w/2,line+25,'title',22)}${text(detail,w/2,line+title.length*22+24,'detail',18)}</g>`
+  return link?`<a href="#node-${id}" xlink:href="./index.html#node-${id}" aria-label="Inside ${escape(b.label)}">${content}</a>`:content
+}
+
+function route({points}) {
+  let d='M'+points[0].x+' '+points[0].y
+  for (let i=1;i<points.length-1;i++) {
+    const p=points[i]
+    const near=q=>{
+      const k=Math.min(.45,16/(Math.hypot(q.x-p.x,q.y-p.y)||1))
+      return [p.x+k*(q.x-p.x),p.y+k*(q.y-p.y)].join(' ')
+    }
+    d+=' L'+near(points[i-1])+' Q'+p.x+' '+p.y+' '+near(points[i+1])
   }
-  d+=' L'+bx+' '+by
-  const lines=wrap(caption,laneX?14:sx?18:26,2)
-  const x=(ax+bx)/2
-  const horizontalY=turn==='split'?mid:firstX?ay:by
-  const y=laneY>0?horizontalY+20:sx?horizontalY-10-(lines.length-1)*17:(ay+by)/2+5-(lines.length-1)*8.5
-  const gap=sx?'':`<rect x="${x-10}" y="${y-15}" width="20" height="${lines.length*17+3}" fill="#fafbf9"/>`
-  return `<g class="edge" aria-label="${escape(caption)}"><path d="${d}" marker-end="url(#tip)"/>${gap}${text(lines,x,y,'caption',17)}</g>`
+  const last=points.at(-1)
+  return d+' L'+last.x+' '+last.y
+}
+function caption(e,i) {
+  const {lines,x,y,width:w,height:h}=e
+  return `<g class="tag" data-line="${i}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="6"/>${text(lines,x,y-(lines.length-1)*8.5+5,'caption',17)}</g>`
+}
+
+// Prefer a clear route over a compact layout. Dagre breaks ties using
+// insertion order, so another ordering can eliminate a crossing.
+function intersects(a,b,box) {
+  let lo=0,hi=1
+  for (const [axis,size] of [['x','width'],['y','height']]) {
+    const half=box[size]/2-0.5
+    const delta=b[axis]-a[axis]
+    const center=box[axis]-a[axis]
+    if (!delta) {
+      if (Math.abs(center)>half) return false
+    } else {
+      lo=Math.max(lo,center/delta-half/Math.abs(delta))
+      hi=Math.min(hi,center/delta+half/Math.abs(delta))
+    }
+  }
+  return lo<hi
+}
+const side=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
+function conflicts({boxes,lines}) {
+  let blocked=0,crossings=0
+  const segments=[]
+  for (const line of lines) {
+    const points=line.points
+    for (let i=1;i<points.length;i++) {
+      const a=points[i-1],b=points[i]
+      for (const r of boxes) if (intersects(a,b,r)) blocked++
+      for (const r of lines) if (r!==line&&intersects(a,b,r)) blocked++
+      for (const [c,d] of segments) {
+        if (side(a,b,c)*side(a,b,d)<0 && side(c,d,a)*side(c,d,b)<0) crossings++
+      }
+      segments.push([a,b])
+    }
+  }
+  return {blocked,crossings}
+}
+
+export function arrange({nodes,edges,direction='TB'},lookup) {
+  // Internal keys insulate the layout library from arbitrary project IDs.
+  const entries=Object.entries(nodes)
+  const keys=new Map(entries.map(([id],i)=>[id,'b'+i]))
+  const refs=edges.map(([from,to],i)=>({v:keys.get(from),w:keys.get(to),name:'e'+i}))
+  function candidate(reverseNodes,reverseEdges,align) {
+    const graph=new Graph({multigraph:true}).setGraph({rankdir:direction,align,ranksep:52,nodesep:36,edgesep:22,marginx:18,marginy:14})
+    for (const [id,node] of reverseNodes?entries.toReversed():entries)
+      graph.setNode(keys.get(id),measure(id,node,lookup.get(id)))
+    for (const i of (reverseEdges?[...refs.keys()].reverse():refs.keys())) {
+      const lines=wrap(edges[i][2],direction==='LR'?18:26)
+      graph.setEdge(refs[i],{width:Math.max(...lines.map(l=>l.length))*8.3+20,height:lines.length*17+6,labelpos:'c',lines})
+    }
+    layout(graph)
+    const result={...graph.graph(),boxes:[...keys.values()].map(k=>graph.node(k)),lines:refs.map(e=>graph.edge(e))}
+    return Object.assign(result,conflicts(result))
+  }
+  let best=candidate(false,false)
+  for (const options of [[true,false],[false,true],[true,true],[false,false,'UL'],[false,false,'UR']]) {
+    if (!best.blocked && !best.crossings) break
+    const alt=candidate(...options)
+    if (alt.blocked<best.blocked || (alt.blocked===best.blocked && alt.crossings<best.crossings)) best=alt
+  }
+  return best
 }
 
 export function draw(n,diagram,lookup) {
-  const {nodes,edges}=diagram
-  const cells=Object.values(nodes)
-  const pairs=new Set(edges.map(([from,to])=>JSON.stringify([from,to])))
-  const w=cx(Math.max(...cells.map(b=>b.at[0])))+width/2+inset
-  const h=cy(Math.max(...cells.map(b=>b.at[1])))+height/2+inset
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" style="min-width:${Math.ceil(.84*w)}px;max-width:${Math.ceil(1.15*w)}px;min-height:${Math.ceil(.84*h)}px" role="group" aria-label="${escape(n.title)}">
-${edges.map(e=>arrow(nodes,e,pairs.has(JSON.stringify([e[1],e[0]])))).join('\n')}
-${Object.entries(nodes).map(([key,b])=>shape(key,b,lookup.get(key))).join('\n')}
+  const {width,height,boxes,lines}=arrange(diagram,lookup)
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${width} ${height}" width="${Math.ceil(width)}" preserveAspectRatio="xMidYMin meet" role="group" aria-label="${escape(n.title)}">
+${lines.map((e,i)=>`<g class="edge" data-line="${i}"><path d="${route(e)}" marker-end="url(#tip)"/></g>`).join('\n')}
+${lines.map(caption).join('\n')}
+${boxes.map(shape).join('\n')}
 </svg>`
 }

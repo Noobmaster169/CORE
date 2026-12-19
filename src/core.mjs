@@ -93,7 +93,7 @@ function distribution(runtime,guide) {
     fail('Use the original CORE distribution for setup.')
   const files=new Map()
   for (const f of ['core.mjs','explorer.html.template','overview.mjs','analysis.mjs','contracts.mjs','graph.mjs',
-    'check-diagram.mjs','publish.mjs','system.mjs','diagram.mjs','vendor/js-yaml.cjs','vendor/LICENSE'])
+    'check-diagram.mjs','publish.mjs','system.mjs','diagram.mjs','vendor/js-yaml.cjs','vendor/LICENSE','vendor/dagre.mjs','vendor/dagre.LICENSE'])
     files.set(runtime+'/'+f,fs.readFileSync(path.join(here,f)))
   for (const f of ['analyze.md','explain.md','design.md','implement.md','review.md','agents/openai.yaml',
     'templates/contract.md','templates/decision.md','templates/review.md','SKILL.md'])

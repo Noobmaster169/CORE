@@ -52,7 +52,8 @@ export function validateGraph(nodes,rules,fail) {
     done.add(id)
   }
   for (const n of nodes) visit(n.id)
-  for (const n of nodes) checkDiagram(n,byId,fail)
+  // Each child inherits the declared exchanges of its parent.
+  for (const n of nodes.toSorted((a,b)=>a.spine.length-b.spine.length)) checkDiagram(n,byId,fail)
   const transfers=root.design.transfers??[]
   const cases=root.design.cases??[]
   if (!Array.isArray(transfers)||!Array.isArray(cases)) fail('Expected lists for transfers and cases')

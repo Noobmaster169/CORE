@@ -25,29 +25,27 @@ design:
   approach: The personal skill supplies the instructions and builder. The agent maintains project-specific contracts and runs the builder against the current repository. The browser opens the saved page.
   verification: Change one dependency in a copy and compare the next build with the page already open.
   diagram:
-    question: When will my project changes appear in the diagram?
+    question: How does $core turn a project into a diagram?
+    context: The agent traces a request through the code. The builder draws what the agent saves.
+    direction: TB
     nodes:
-      source: {at: [0, 0], label: Code & tests, detail: What the service does, kind: file}
-      assistant: {at: [1, 0], label: Your coding agent, detail: Traces a real request, kind: actor}
-      agent: {at: [2, 0], detail: Loaded when you type $core}
-      git: {at: [0, 1], label: Git, detail: Finds files in the project, kind: actor}
-      specs: {at: [1, 1], label: Component contracts, detail: Saved descriptions of parts, kind: file}
-      run: {at: [2, 1], label: Build request, detail: Agent runs the view command}
-      engine: {at: [1, 2], detail: Checks and draws the system}
-      failure: {at: [0, 3], label: Build stops, detail: Old page stays on disk, kind: stop}
-      page: {at: [1, 3], label: Saved diagram, detail: .core/index.html, kind: file}
-      browser: {at: [2, 3], label: Your browser, detail: Opens the page offline, kind: actor}
+      request: {kind: actor, label: Your coding agent, detail: You type $core in chat}
+      source: {kind: file, label: Project code, detail: Current behavior and rules}
+      agent: {kind: read, detail: Guides the investigation}
+      specs: {kind: store, label: Component contracts, detail: One SPEC.md per part}
+      engine: {kind: transform, detail: Checks and draws the flow}
+      failure: {kind: stop, label: Build stops, detail: Old page stays on disk}
+      page: {kind: file, label: Saved diagram, detail: .core/index.html}
+      browser: {kind: display, label: Your browser, detail: Open or reload the page}
     edges:
-    - [source, assistant, read by]
-    - [agent, assistant, guides the agent]
-    - [assistant, specs, checked behavior]
-    - [assistant, run, after saving, split]
-    - [specs, engine, parts & connections]
-    - [git, engine, file names, vh]
-    - [run, engine, starts, vh]
-    - [engine, failure, broken link or manual edit, split]
-    - [engine, page, checks pass]
-    - [page, browser, open or reload]
+      - [request, agent, Diagram request]
+      - [source, agent, Code and agreed rules]
+      - [agent, specs, 'Owners, data and rules']
+      - [agent, engine, Build in project folder]
+      - [specs, engine, Saved descriptions]
+      - [engine, failure, Conflict or invalid data]
+      - [engine, page, Page ready to open]
+      - [page, browser, Offline diagram]
 excluded:
 - fixtures/**
 - evaluation/**

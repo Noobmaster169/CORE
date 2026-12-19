@@ -5,6 +5,7 @@ import {promisify} from 'node:util'
 import fs from 'node:fs'
 import {join,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {arrange} from '../src/diagram.mjs'
 import {systemPage} from '../src/system.mjs'
 
 const source=fileURLToPath(new URL('../src/core.mjs',import.meta.url))
@@ -21,9 +22,20 @@ test('every CORE component opens a connected drawing with a way back to its pare
   assert.doesNotMatch(html,/<(?:script|article|aside|details|ul|ol|table|button)\b|…/)
   const pages=new Map([...html.matchAll(/<section id="node-([^"]+)">([\s\S]*?)<\/section>/g)].map(([,id,page])=>[id,page]))
   assert.equal(pages.size,data.nodes.length)
+  const byId=new Map(data.nodes.map(n=>[n.id,n]))
   for (const n of data.nodes) {
     const page=pages.get(n.id)
     const {nodes,edges}=n.design.diagram
+    const drawing=arrange(n.design.diagram,byId)
+    assert.equal(drawing.blocked,0,n.id+' has an arrow through a box or caption')
+    assert.equal(drawing.crossings,0,n.id+' has crossing paths')
+    assert(!Object.values(nodes).some(box=>box.at))
+    if (n.parent) {
+      for(const [from,to,label] of byId.get(n.parent).design.diagram.edges) {
+        if (from===n.id) assert.ok(edges.some(([,b,c])=>b===to && c===label),n.id+' output '+label)
+        if (to===n.id) assert.ok(edges.some(([a,,c])=>a===from && c===label),n.id+' input '+label)
+      }
+    }
     assert.equal(page.match(/<svg /g)?.length,1,n.id)
     assert.equal(page.match(/class="edge"/g)?.length,edges.length,n.id)
     assert.equal(page.match(/class="box /g)?.length,Object.keys(nodes).length,n.id)
@@ -32,6 +44,20 @@ test('every CORE component opens a connected drawing with a way back to its pare
     for (const [,id] of page.matchAll(/href="#node-([^"]+)"/g)) assert.ok(pages.has(id),id)
   }
   assert.match(pages.get('core'),/Old page stays on disk/)
-  assert.match(pages.get('engine.publisher'),/Keep the edited page/)
-  assert.match(pages.get('engine.graph.diagram'),/Reject the layout/)
+  assert.match(pages.get('engine.publisher'),/Preserve manual edits/)
+  assert.match(pages.get('engine.graph.diagram'),/Reject the drawing/)
+})
+
+test('layouts extend along the flow without a row or column limit',()=>{
+  const nodes=Object.fromEntries(Array.from({length:9},(_,i)=>['n'+i,{label:'Step '+i}]))
+  const edges=Array.from({length:8},(_,i)=>['n'+i,'n'+(i+1),'payload '+i])
+  for (const direction of ['LR','TB']) {
+    const {width,height,boxes,blocked}=arrange({nodes,edges,direction},new Map())
+    const axis=direction==='LR'?'x':'y'
+    assert.equal(blocked,0)
+    assert.equal(new Set(boxes.map(b=>b[axis])).size,9)
+    const span=boxes.reduce((sum,b)=>sum+(direction==='LR'?b.width:b.height),0)
+    assert((direction==='LR'?width:height)>span,'allow the complete sequence plus space for its arrows')
+    assert(boxes.every((b,i)=>i===0||b[axis]>boxes[i-1][axis]))
+  }
 })

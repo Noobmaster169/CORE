@@ -6,7 +6,7 @@ contract:
   purpose: Transforms a diagram into vector shapes, labels and links.
   provides:
   - Shapes with readable labels, directed arrows and links to the next level.
-  inputs: Grid positions, labels and endpoints.
+  inputs: Flow direction, labels, roles and directed connections.
   outputs: One drawing embedded in the generated page.
   state: No persistent state.
   error_behavior:
@@ -14,30 +14,32 @@ contract:
   acceptance_criteria:
   - Labels are readable and arrows terminate at the correct part.
 design:
-  approach: Resolve grid positions into coordinates. Draw the arrows first so they finish at the node boundaries. Wrap labels and link components to their own
-    view.
+  approach: "Dagre ranks connected parts and routes arrows with label dimensions. The renderer creates linked SVG shapes."
   verification: Render the diagram at several sizes and follow its links.
   diagram:
-    question: How does the builder draw an arrow between parts?
+    question: How do the arrows determine the layout?
+    context: The drawing can grow down or across. The renderer reserves space for every label before it places the parts.
+    direction: TB
+    inputs:
+      engine.render.layout: measure
+    outputs:
+      embed: draw
     nodes:
-      nodes: {at: [0, 0], label: Boxes, detail: Positions and labels, kind: file}
-      positions: {at: [1, 0], label: Place each shape, detail: Compute its boundaries}
-      edges: {at: [2, 0], label: Arrows, detail: 'From, to and what moves', kind: file}
-      links: {at: [0, 1], label: Link component boxes, detail: Open deeper diagrams}
-      route: {at: [1, 1], label: Route the lines, detail: End at the box boundary}
-      image: {at: [0, 2], label: Vector drawing, detail: Scales with the browser, kind: file}
+      measure: {kind: transform, label: Measure labels, detail: Allow room for each line}
+      order: {kind: transform, label: Place connected parts, detail: Use the direction of travel}
+      route: {kind: transform, label: Route the arrows, detail: Reserve space for captions}
+      draw: {kind: display, label: Draw the view, detail: Use symbols for distinct roles}
     edges:
-    - [nodes, positions, coordinates]
-    - [positions, route, box boundaries]
-    - [edges, route, direction, vh]
-    - [route, links, paths]
-    - [links, image, shapes and links]
+      - [measure, order, Box and caption sizes]
+      - [order, route, Positions and boundaries]
+      - [route, draw, Labeled paths]
 depends_on: []
 code:
 - src/diagram.mjs
+- src/vendor/dagre.mjs
 status: implemented
 ---
 
-# Vector drawing
+# Flow layout
 
-Vector drawings stay sharp when zoomed and need no external resources.
+Following transfers gives the drawing a natural direction. Longer paths can extend beyond the screen.
