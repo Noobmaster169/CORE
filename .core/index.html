@@ -1,0 +1,317 @@
+<!-- CORE report 943b269b7abbee7d547364ac7383c466e415bebc0095363cb81e0cdcc24ee7d5 -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>CORE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafbf9;color:#172e38;font-family:system-ui,Arial,sans-serif}
+section{display:none;margin:auto;max-width:1440px;padding:30px 4vw 16px}
+section:last-of-type nav{display:none}section:last-of-type,section:target{display:block}section:target~section:last-of-type{display:none}
+nav{font-size:15px;letter-spacing:.02em}nav a{color:#006f67;text-underline-offset:4px}nav span{color:#899b9d;margin:0 7px}
+h1{margin:12px 0 20px;font-size:32px;font-size:clamp(22px,2.5vw,36px);line-height:1.2;letter-spacing:-.035em}
+.canvas{overflow:auto}svg{display:block;width:100%;height:auto;max-height:calc(100vh - 142px);margin:auto}
+.fit,label{display:none}
+@media(max-width:1090px){
+  .fit,label{display:inline-block;color:#006f67;cursor:pointer;font-size:15px;accent-color:#006f67}
+  label{padding:5px 6px}.fit:checked~.canvas svg{min-width:0!important;min-height:0!important}
+}
+text{text-anchor:middle;font-family:Arial,sans-serif;fill:#19343c}
+.title{font-size:18px;font-weight:700}.detail{font-size:15px;fill:#465f67}
+.box{stroke:#91a6ac;stroke-width:1.6;fill:white}.box text{stroke:none}
+.actor{stroke:#94a2b6;fill:#ecf1f6}.file{fill:#e3f4ed;stroke:#54a993}
+.part{fill:#124750;stroke:#124750}.part .title{fill:white}.part .detail{fill:#d5efed}
+.zoom{fill:none;stroke:#8cf2cf;stroke-width:2}svg a{cursor:pointer}
+svg a:hover .part,svg a:focus .part{stroke:#069a87;fill:#006c65;stroke-width:3}
+.decision{fill:#fff4d9;stroke:#d3a04d}.stop{fill:#fff1ee;stroke:#d88a78}.stop .title{fill:#913629}
+.edge path{fill:none;stroke:#4f6b73;stroke-width:2.1}.caption{font-size:15px;fill:#314e56;paint-order:stroke;stroke:#fafbf9;stroke-width:7;stroke-linejoin:round}
+@media(max-width:820px){section{padding:20px 15px}nav{font-size:14px}h1{font-size:23px;margin-bottom:8px}}
+</style></head><body>
+<svg style="position:absolute;width:0;height:0;min-width:0" aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#4f6b73"/></marker></defs></svg>
+<section id="node-agent"><nav><a href="#node-core">CORE</a><span> / </span><b>CORE skill</b></nav>
+<h1>How does the agent find the parts of a service?</h1>
+<input class="fit" type="checkbox" id="fit-agent"><label for="fit-agent">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 686" style="min-width:998px;max-width:1367px;min-height:577px" role="group" aria-label="CORE skill">
+<g class="edge" aria-label="starts a trace"><path d="M297 67 L452 67" marker-end="url(#tip)"/><text class="caption" x="374.5" y="57">starts a trace</text></g>
+<g class="edge" aria-label="provides evidence"><path d="M891 67 L736 67" marker-end="url(#tip)"/><text class="caption" x="813.5" y="57">provides evidence</text></g>
+<g class="edge" aria-label="observed outcome"><path d="M594 115 L594 200" marker-end="url(#tip)"/><rect x="584" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="162.5">observed outcome</text></g>
+<g class="edge" aria-label="no"><path d="M448 251 H170 Q158 251 158 263 L158 384" marker-end="url(#tip)"/><text class="caption" x="303" y="241">no</text></g>
+<g class="edge" aria-label="yes"><path d="M594 299 L594 384" marker-end="url(#tip)"/><rect x="584" y="331.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="346.5">yes</text></g>
+<g class="edge" aria-label="owner decides"><path d="M297 435 L452 435" marker-end="url(#tip)"/><text class="caption" x="374.5" y="425">owner decides</text></g>
+<g class="edge" aria-label="save the rule"><path d="M733 435 L888 435" marker-end="url(#tip)"/><text class="caption" x="810.5" y="425">save the rule</text></g>
+<g class="edge" aria-label="parts and rules"><path d="M1030 483 V607 Q1030 619 1018 619 L736 619" marker-end="url(#tip)"/><text class="caption" x="883" y="609">parts and rules</text></g>
+<g class="edge" aria-label="build succeeds"><path d="M455 619 L300 619" marker-end="url(#tip)"/><text class="caption" x="377.5" y="609">build succeeds</text></g>
+<g class="box actor"><g transform="translate(158 67)"><rect x="-138" y="-47" width="276" height="94" rx="46"/></g><text class="title" x="158" y="63">Type $core</text><text class="detail" x="158" y="86">In an open Codex project</text></g>
+<a href="#node-agent.investigate" xlink:href="./index.html#node-agent.investigate" aria-label="Inside Investigation"><g class="box part"><g transform="translate(594 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="63">Investigation</text><text class="detail" x="594" y="86">Trace the real request</text></g></a>
+<g class="box file"><g transform="translate(1030 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="63">Code &amp; checks</text><text class="detail" x="1030" y="86">Callers, data and outcomes</text></g>
+<g class="box decision"><g transform="translate(594 251)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="247">Does the code match?</text><text class="detail" x="594" y="270">Compare intent with behavior</text></g>
+<g class="box stop"><g transform="translate(158 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="431">Explain the difference</text><text class="detail" x="158" y="454">Keep the intended rule</text></g>
+<a href="#node-agent.change" xlink:href="./index.html#node-agent.change" aria-label="Inside Change review"><g class="box part"><g transform="translate(594 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="431">Change review</text><text class="detail" x="594" y="454">Check affected parts</text></g></a>
+<g class="box file"><g transform="translate(1030 435)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="431">Component contract</text><text class="detail" x="1030" y="454">Owner, rule and dependencies</text></g>
+<a href="#node-engine" xlink:href="./index.html#node-engine" aria-label="Inside Diagram builder"><g class="box part"><g transform="translate(594 619)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="615">Diagram builder</text><text class="detail" x="594" y="638">Check the saved connections</text></g></a>
+<g class="box file"><g transform="translate(158 619)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="615">Link to diagram</text><text class="detail" x="158" y="638">Open .core/index.html</text></g>
+</svg></div></section>
+<section id="node-agent.change"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-agent">CORE skill</a><span> / </span><b>Change review</b></nav>
+<h1>When does renaming a box break links?</h1>
+<input class="fit" type="checkbox" id="fit-agent.change"><label for="fit-agent.change">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 502" style="min-width:998px;max-width:1367px;min-height:422px" role="group" aria-label="Change review">
+<g class="edge" aria-label="affected rule"><path d="M297 67 L452 67" marker-end="url(#tip)"/><text class="caption" x="374.5" y="57">affected rule</text></g>
+<g class="edge" aria-label="component ID"><path d="M733 67 L888 67" marker-end="url(#tip)"/><text class="caption" x="810.5" y="57">component ID</text></g>
+<g class="edge" aria-label="references"><path d="M1030 115 V239 Q1030 251 1018 251 L743 251" marker-end="url(#tip)"/><text class="caption" x="886.5" y="241">references</text></g>
+<g class="edge" aria-label="no"><path d="M448 251 L300 251" marker-end="url(#tip)"/><text class="caption" x="374" y="241">no</text></g>
+<g class="edge" aria-label="yes"><path d="M594 299 L594 384" marker-end="url(#tip)"/><rect x="584" y="331.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="346.5">yes</text></g>
+<g class="edge" aria-label="same links"><path d="M158 299 L158 384" marker-end="url(#tip)"/><rect x="148" y="331.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="158" y="346.5">same links</text></g>
+<g class="edge" aria-label="repair links"><path d="M455 435 L300 435" marker-end="url(#tip)"/><text class="caption" x="377.5" y="425">repair links</text></g>
+<g class="box actor"><g transform="translate(158 67)"><rect x="-138" y="-47" width="276" height="94" rx="46"/></g><text class="title" x="158" y="63">Proposed change</text><text class="detail" x="158" y="86">Rename a diagram box</text></g>
+<g class="box action"><g transform="translate(594 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="594" y="63">Find its owner</text><text class="detail" x="594" y="86">Read the component contract</text></g>
+<g class="box action"><g transform="translate(1030 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="63">Find affected parts</text><text class="detail" x="1030" y="86">Find who refers to this ID</text></g>
+<g class="box action"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="247">Label only</text><text class="detail" x="158" y="270">Old links still work</text></g>
+<g class="box decision"><g transform="translate(594 251)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="247">Did its ID change?</text><text class="detail" x="594" y="270">Links use a permanent ID</text></g>
+<g class="box action"><g transform="translate(158 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="431">Rebuild and compare</text><text class="detail" x="158" y="454">Check both outcomes</text></g>
+<g class="box stop"><g transform="translate(594 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="594" y="431">References break</text><text class="detail" x="594" y="454">Repair each use of the old ID</text></g>
+</svg></div></section>
+<section id="node-agent.investigate"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-agent">CORE skill</a><span> / </span><b>Investigation</b></nav>
+<h1>How do we know who protects a manual edit?</h1>
+<input class="fit" type="checkbox" id="fit-agent.investigate"><label for="fit-agent.investigate">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 502" style="min-width:998px;max-width:1367px;min-height:422px" role="group" aria-label="Investigation">
+<g class="edge" aria-label="request"><path d="M297 67 L452 67" marker-end="url(#tip)"/><text class="caption" x="374.5" y="57">request</text></g>
+<g class="edge" aria-label="file list"><path d="M733 67 L888 67" marker-end="url(#tip)"/><text class="caption" x="810.5" y="57">file list</text></g>
+<g class="edge" aria-label="same checked model"><path d="M1030 115 L1030 200" marker-end="url(#tip)"/><rect x="1020" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="1030" y="162.5">same checked model</text></g>
+<g class="edge" aria-label="write or refuse"><path d="M891 251 L743 251" marker-end="url(#tip)"/><text class="caption" x="817" y="241">write or refuse</text></g>
+<g class="edge" aria-label="compare"><path d="M297 251 L445 251" marker-end="url(#tip)"/><text class="caption" x="371" y="241">compare</text></g>
+<g class="edge" aria-label="only one run writes"><path d="M594 299 L594 384" marker-end="url(#tip)"/><rect x="584" y="331.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="346.5">only one run writes</text></g>
+<g class="box action"><g transform="translate(158 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="63">Follow the request</text><text class="detail" x="158" y="86">./core view</text></g>
+<a href="#node-engine.command" xlink:href="./index.html#node-engine.command" aria-label="Inside Command routing"><g class="box part"><g transform="translate(594 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="63">Command routing</text><text class="detail" x="594" y="86">Run the same command twice</text></g></a>
+<a href="#node-engine.reader" xlink:href="./index.html#node-engine.reader" aria-label="Inside Contract reader"><g class="box part"><g transform="translate(1030 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="1030" y="63">Contract reader</text><text class="detail" x="1030" y="86">Use the same new contract</text></g></a>
+<g class="box action"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="247">Try two inputs</text><text class="detail" x="158" y="270">Vary the saved page only</text></g>
+<g class="box decision"><g transform="translate(594 251)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="247">Who stops the write?</text><text class="detail" x="594" y="270">Trace both results</text></g>
+<a href="#node-engine.publisher" xlink:href="./index.html#node-engine.publisher" aria-label="Inside Publication"><g class="box part"><g transform="translate(1030 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="1030" y="247">Publication</text><text class="detail" x="1030" y="270">Checks the saved page</text></g></a>
+<g class="box file"><g transform="translate(594 435)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="594" y="431">Publication decides</text><text class="detail" x="594" y="454">The edited page survives</text></g>
+</svg></div></section>
+<section id="node-engine"><nav><a href="#node-core">CORE</a><span> / </span><b>Diagram builder</b></nav>
+<h1>What happens when the agent builds the diagram?</h1>
+<input class="fit" type="checkbox" id="fit-engine"><label for="fit-engine">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 686" style="min-width:998px;max-width:1367px;min-height:577px" role="group" aria-label="Diagram builder">
+<g class="edge" aria-label="ask for files"><path d="M455 67 L300 67" marker-end="url(#tip)"/><text class="caption" x="377.5" y="57">ask for files</text></g>
+<g class="edge" aria-label="file names"><path d="M158 115 V239 Q158 251 170 251 L452 251" marker-end="url(#tip)"/><text class="caption" x="305" y="241">file names</text></g>
+<g class="edge" aria-label="project folder"><path d="M594 115 L594 200" marker-end="url(#tip)"/><rect x="584" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="162.5">project folder</text></g>
+<g class="edge" aria-label="no contracts"><path d="M733 251 H1018 Q1030 251 1030 239 L1030 118" marker-end="url(#tip)"/><text class="caption" x="881.5" y="241">no contracts</text></g>
+<g class="edge" aria-label="parts &amp; connections"><path d="M594 299 L594 384" marker-end="url(#tip)"/><rect x="584" y="331.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="346.5">parts &amp; connections</text></g>
+<g class="edge" aria-label="invalid relationships"><path d="M455 435 L300 435" marker-end="url(#tip)"/><text class="caption" x="377.5" y="408">invalid</text><text class="caption" x="377.5" y="425">relationships</text></g>
+<g class="edge" aria-label="checked parts"><path d="M733 435 L888 435" marker-end="url(#tip)"/><text class="caption" x="810.5" y="425">checked parts</text></g>
+<g class="edge" aria-label="new HTML"><path d="M946 483 V515 Q946 527 934 527 H690 Q678 527 678 539 L678 568" marker-end="url(#tip)"/><text class="caption" x="812" y="517">new HTML</text></g>
+<g class="edge" aria-label="save or reuse"><path d="M455 619 L300 619" marker-end="url(#tip)"/><text class="caption" x="377.5" y="609">save or reuse</text></g>
+<g class="edge" aria-label="saved page was edited"><path d="M733 619 L888 619" marker-end="url(#tip)"/><text class="caption" x="810.5" y="592">saved page was</text><text class="caption" x="810.5" y="609">edited</text></g>
+<g class="box actor"><g transform="translate(158 67)"><rect x="-138" y="-47" width="276" height="94" rx="46"/></g><text class="title" x="158" y="63">Git</text><text class="detail" x="158" y="86">Eligible project paths</text></g>
+<a href="#node-engine.command" xlink:href="./index.html#node-engine.command" aria-label="Inside Command routing"><g class="box part"><g transform="translate(594 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="63">Command routing</text><text class="detail" x="594" y="86">Handle the view command</text></g></a>
+<a href="#node-engine.compatibility" xlink:href="./index.html#node-engine.compatibility" aria-label="Inside Older formats"><g class="box part"><g transform="translate(1030 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="1030" y="63">Older formats</text><text class="detail" x="1030" y="86">Read older projects</text></g></a>
+<a href="#node-engine.reader" xlink:href="./index.html#node-engine.reader" aria-label="Inside Contract reader"><g class="box part"><g transform="translate(594 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="247">Contract reader</text><text class="detail" x="594" y="270">Read SPEC.md files</text></g></a>
+<g class="box stop"><g transform="translate(158 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="431">Invalid model</text><text class="detail" x="158" y="454">Any old page stays on disk</text></g>
+<a href="#node-engine.graph" xlink:href="./index.html#node-engine.graph" aria-label="Inside Relationship checks"><g class="box part"><g transform="translate(594 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="431">Relationship checks</text><text class="detail" x="594" y="454">Check who owns or needs what</text></g></a>
+<a href="#node-engine.render" xlink:href="./index.html#node-engine.render" aria-label="Inside Diagram renderer"><g class="box part"><g transform="translate(1030 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="1030" y="431">Diagram renderer</text><text class="detail" x="1030" y="454">Draw each part and its links</text></g></a>
+<g class="box file"><g transform="translate(158 619)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="615">Saved diagram</text><text class="detail" x="158" y="638">.core/index.html</text></g>
+<a href="#node-engine.publisher" xlink:href="./index.html#node-engine.publisher" aria-label="Inside Publication"><g class="box part"><g transform="translate(594 619)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="615">Publication</text><text class="detail" x="594" y="638">Protect manual edits</text></g></a>
+<g class="box stop"><g transform="translate(1030 619)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="615">Build stops</text><text class="detail" x="1030" y="638">Edited page stays on disk</text></g>
+</svg></div></section>
+<section id="node-engine.command"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-engine">Diagram builder</a><span> / </span><b>Command routing</b></nav>
+<h1>Which requests can change the diagram?</h1>
+<input class="fit" type="checkbox" id="fit-engine.command"><label for="fit-engine.command">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 502" style="min-width:998px;max-width:1367px;min-height:422px" role="group" aria-label="Command routing">
+<g class="edge" aria-label="arguments"><path d="M297 67 L445 67" marker-end="url(#tip)"/><text class="caption" x="371" y="57">arguments</text></g>
+<g class="edge" aria-label="yes"><path d="M740 67 L888 67" marker-end="url(#tip)"/><text class="caption" x="814" y="57">yes</text></g>
+<g class="edge" aria-label="view or read request"><path d="M594 115 L594 200" marker-end="url(#tip)"/><rect x="584" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="162.5">view or read request</text></g>
+<g class="edge" aria-label="file list"><path d="M733 251 L888 251" marker-end="url(#tip)"/><text class="caption" x="810.5" y="241">file list</text></g>
+<g class="edge" aria-label="Git fails"><path d="M455 251 L300 251" marker-end="url(#tip)"/><text class="caption" x="377.5" y="241">Git fails</text></g>
+<g class="edge" aria-label="checked parts"><path d="M946 299 V331 Q946 343 934 343 H690 Q678 343 678 355 L678 384" marker-end="url(#tip)"/><text class="caption" x="812" y="333">checked parts</text></g>
+<g class="edge" aria-label="no"><path d="M448 435 L300 435" marker-end="url(#tip)"/><text class="caption" x="374" y="425">no</text></g>
+<g class="edge" aria-label="yes"><path d="M740 435 L888 435" marker-end="url(#tip)"/><text class="caption" x="814" y="425">yes</text></g>
+<g class="box actor"><g transform="translate(158 67)"><rect x="-138" y="-47" width="276" height="94" rx="46"/></g><text class="title" x="158" y="63">Terminal request</text><text class="detail" x="158" y="86">./core and its arguments</text></g>
+<g class="box decision"><g transform="translate(594 67)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="63">Help or version?</text><text class="detail" x="594" y="86">Check before scanning</text></g>
+<g class="box action"><g transform="translate(1030 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="63">Print and exit</text><text class="detail" x="1030" y="86">No scan required</text></g>
+<g class="box stop"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="247">Stop discovery</text><text class="detail" x="158" y="270">Skip files if Git fails</text></g>
+<g class="box action"><g transform="translate(594 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="594" y="247">Ask Git for file names</text><text class="detail" x="594" y="270">Apply project exclusions</text></g>
+<g class="box action"><g transform="translate(1030 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="247">Load the project</text><text class="detail" x="1030" y="270">Check the contracts</text></g>
+<g class="box action"><g transform="translate(158 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="431">Read only</text><text class="detail" x="158" y="454">Print the answer and exit</text></g>
+<g class="box decision"><g transform="translate(594 435)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="431">Build requested?</text><text class="detail" x="594" y="454">view or analyze</text></g>
+<g class="box action"><g transform="translate(1030 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="431">Prepare the diagram</text><text class="detail" x="1030" y="454">Dry run leaves files alone</text></g>
+</svg></div></section>
+<section id="node-engine.compatibility"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-engine">Diagram builder</a><span> / </span><b>Older formats</b></nav>
+<h1>What if the project has no component contracts?</h1>
+<input class="fit" type="checkbox" id="fit-engine.compatibility"><label for="fit-engine.compatibility">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 318" style="min-width:998px;max-width:1367px;min-height:268px" role="group" aria-label="Older formats">
+<g class="edge" aria-label="no contracts"><path d="M297 67 L445 67" marker-end="url(#tip)"/><text class="caption" x="371" y="57">no contracts</text></g>
+<g class="edge" aria-label="yes"><path d="M740 67 L888 67" marker-end="url(#tip)"/><text class="caption" x="814" y="57">yes</text></g>
+<g class="edge" aria-label="no"><path d="M594 115 L594 200" marker-end="url(#tip)"/><rect x="584" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="162.5">no</text></g>
+<g class="edge" aria-label="yes"><path d="M740 251 L888 251" marker-end="url(#tip)"/><text class="caption" x="814" y="241">yes</text></g>
+<g class="edge" aria-label="no"><path d="M448 251 L300 251" marker-end="url(#tip)"/><text class="caption" x="374" y="241">no</text></g>
+<g class="box action"><g transform="translate(158 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="72">View requested</text></g>
+<g class="box decision"><g transform="translate(594 67)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="63">Saved overview?</text><text class="detail" x="594" y="86">Check older project data</text></g>
+<g class="box file"><g transform="translate(1030 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="63">Earlier reading page</text><text class="detail" x="1030" y="86">May also have a walkthrough</text></g>
+<g class="box stop"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="247">No diagram to show</text><text class="detail" x="158" y="270">Ask the agent to model it</text></g>
+<g class="box decision"><g transform="translate(594 251)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="247">Old walkthrough?</text><text class="detail" x="594" y="270">Look for design.json</text></g>
+<g class="box file"><g transform="translate(1030 251)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="247">Walkthrough page</text><text class="detail" x="1030" y="270">Saved sequence of steps</text></g>
+</svg></div></section>
+<section id="node-engine.graph"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-engine">Diagram builder</a><span> / </span><b>Relationship checks</b></nav>
+<h1>Who owns a part, and who needs it to work?</h1>
+<input class="fit" type="checkbox" id="fit-engine.graph"><label for="fit-engine.graph">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 686" style="min-width:998px;max-width:1367px;min-height:577px" role="group" aria-label="Relationship checks">
+<g class="edge" aria-label="parent IDs"><path d="M297 67 L452 67" marker-end="url(#tip)"/><text class="caption" x="374.5" y="57">parent IDs</text></g>
+<g class="edge" aria-label="parent links"><path d="M733 67 L888 67" marker-end="url(#tip)"/><text class="caption" x="810.5" y="57">parent links</text></g>
+<g class="edge" aria-label="same parts"><path d="M1030 115 L1030 200" marker-end="url(#tip)"/><rect x="1020" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="1030" y="162.5">same parts</text></g>
+<g class="edge" aria-label="required IDs"><path d="M891 251 L743 251" marker-end="url(#tip)"/><text class="caption" x="817" y="241">required IDs</text></g>
+<g class="edge" aria-label="no"><path d="M448 251 L300 251" marker-end="url(#tip)"/><text class="caption" x="374" y="241">no</text></g>
+<g class="edge" aria-label="yes"><path d="M594 299 L594 384" marker-end="url(#tip)"/><rect x="584" y="331.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="346.5">yes</text></g>
+<g class="edge" aria-label="yes"><path d="M740 435 L888 435" marker-end="url(#tip)"/><text class="caption" x="814" y="425">yes</text></g>
+<g class="edge" aria-label="no"><path d="M594 483 L594 568" marker-end="url(#tip)"/><rect x="584" y="515.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="530.5">no</text></g>
+<g class="edge" aria-label="valid diagrams"><path d="M455 619 L300 619" marker-end="url(#tip)"/><text class="caption" x="377.5" y="609">valid diagrams</text></g>
+<g class="box file"><g transform="translate(158 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="63">Component records</text><text class="detail" x="158" y="86">Identify each part by ID</text></g>
+<g class="box action"><g transform="translate(594 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="594" y="63">Who owns each part?</text><text class="detail" x="594" y="86">One parent per component</text></g>
+<g class="box file"><g transform="translate(1030 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="63">Ownership tree</text><text class="detail" x="1030" y="86">Publisher belongs to builder</text></g>
+<g class="box stop"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="247">Stop the build</text><text class="detail" x="158" y="270">Name the missing part</text></g>
+<g class="box decision"><g transform="translate(594 251)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="247">All providers found?</text><text class="detail" x="594" y="270">Resolve each dependency</text></g>
+<g class="box action"><g transform="translate(1030 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="247">Who needs what?</text><text class="detail" x="1030" y="270">Publisher needs page layout</text></g>
+<g class="box file"><g transform="translate(158 619)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="615">Ready to draw</text><text class="detail" x="158" y="638">Owner and user links saved</text></g>
+<g class="box decision"><g transform="translate(594 435)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="431">Dependency loop?</text><text class="detail" x="594" y="454">A needs B and B needs A</text></g>
+<g class="box stop"><g transform="translate(1030 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="431">Stop the build</text><text class="detail" x="1030" y="454">Name the loop</text></g>
+<a href="#node-engine.graph.diagram" xlink:href="./index.html#node-engine.graph.diagram" aria-label="Inside Diagram checks"><g class="box part"><g transform="translate(594 619)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="615">Diagram checks</text><text class="detail" x="594" y="638">Check boxes and arrows</text></g></a>
+</svg></div></section>
+<section id="node-engine.graph.diagram"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-engine">Diagram builder</a><span> / </span><a href="#node-engine.graph">Relationship checks</a><span> / </span><b>Diagram checks</b></nav>
+<h1>What makes a drawing fail validation?</h1>
+<input class="fit" type="checkbox" id="fit-engine.graph.diagram"><label for="fit-engine.graph.diagram">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 502" style="min-width:998px;max-width:1367px;min-height:422px" role="group" aria-label="Diagram checks">
+<g class="edge" aria-label="child IDs"><path d="M297 67 L445 67" marker-end="url(#tip)"/><text class="caption" x="371" y="57">child IDs</text></g>
+<g class="edge" aria-label="no"><path d="M740 67 L888 67" marker-end="url(#tip)"/><text class="caption" x="814" y="57">no</text></g>
+<g class="edge" aria-label="yes"><path d="M594 115 L594 200" marker-end="url(#tip)"/><rect x="584" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="162.5">yes</text></g>
+<g class="edge" aria-label="no"><path d="M448 251 L300 251" marker-end="url(#tip)"/><text class="caption" x="374" y="241">no</text></g>
+<g class="edge" aria-label="yes"><path d="M740 251 L888 251" marker-end="url(#tip)"/><text class="caption" x="814" y="241">yes</text></g>
+<g class="edge" aria-label="visited boxes"><path d="M946 299 V331 Q946 343 934 343 H690 Q678 343 678 355 L678 384" marker-end="url(#tip)"/><text class="caption" x="812" y="333">visited boxes</text></g>
+<g class="edge" aria-label="yes"><path d="M448 435 L300 435" marker-end="url(#tip)"/><text class="caption" x="374" y="425">yes</text></g>
+<g class="edge" aria-label="no"><path d="M740 435 L888 435" marker-end="url(#tip)"/><text class="caption" x="814" y="425">no</text></g>
+<g class="box file"><g transform="translate(158 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="63">One diagram</text><text class="detail" x="158" y="86">Boxes and labeled arrows</text></g>
+<g class="box decision"><g transform="translate(594 67)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="63">All children shown?</text><text class="detail" x="594" y="86">Match by component ID</text></g>
+<g class="box stop"><g transform="translate(1030 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="63">Reject the diagram</text><text class="detail" x="1030" y="86">Name the missing part</text></g>
+<g class="box stop"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="247">Reject the layout</text><text class="detail" x="158" y="270">Name the blocked path</text></g>
+<g class="box decision"><g transform="translate(594 251)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="247">Paths clear?</text><text class="detail" x="594" y="270">Check for boxes in the way</text></g>
+<g class="box action"><g transform="translate(1030 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="247">Follow the links</text><text class="detail" x="1030" y="270">Walk in either direction</text></g>
+<g class="box file"><g transform="translate(158 435)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="431">Accept the drawing</text><text class="detail" x="158" y="454">Meaning still needs review</text></g>
+<g class="box decision"><g transform="translate(594 435)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="431">All boxes reached?</text><text class="detail" x="594" y="454">Start at the first arrow</text></g>
+<g class="box stop"><g transform="translate(1030 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="431">Reject the drawing</text><text class="detail" x="1030" y="454">Name a disconnected box</text></g>
+</svg></div></section>
+<section id="node-engine.publisher"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-engine">Diagram builder</a><span> / </span><b>Publication</b></nav>
+<h1>Can a rebuild overwrite a manual edit?</h1>
+<input class="fit" type="checkbox" id="fit-engine.publisher"><label for="fit-engine.publisher">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 502" style="min-width:998px;max-width:1367px;min-height:422px" role="group" aria-label="Publication">
+<g class="edge" aria-label="ready to save"><path d="M297 67 L445 67" marker-end="url(#tip)"/><text class="caption" x="371" y="57">ready to save</text></g>
+<g class="edge" aria-label="no"><path d="M740 67 L888 67" marker-end="url(#tip)"/><text class="caption" x="814" y="57">no</text></g>
+<g class="edge" aria-label="yes"><path d="M594 115 L594 200" marker-end="url(#tip)"/><rect x="584" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="162.5">yes</text></g>
+<g class="edge" aria-label="marker and body"><path d="M297 251 L445 251" marker-end="url(#tip)"/><text class="caption" x="371" y="241">marker and body</text></g>
+<g class="edge" aria-label="no"><path d="M740 251 L888 251" marker-end="url(#tip)"/><text class="caption" x="814" y="241">no</text></g>
+<g class="edge" aria-label="yes"><path d="M594 299 L594 384" marker-end="url(#tip)"/><rect x="584" y="331.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="346.5">yes</text></g>
+<g class="edge" aria-label="no"><path d="M448 435 L300 435" marker-end="url(#tip)"/><text class="caption" x="374" y="425">no</text></g>
+<g class="edge" aria-label="yes"><path d="M740 435 L888 435" marker-end="url(#tip)"/><text class="caption" x="814" y="425">yes</text></g>
+<g class="box file"><g transform="translate(158 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="63">New diagram</text><text class="detail" x="158" y="86">Prepared in memory</text></g>
+<g class="box decision"><g transform="translate(594 67)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="63">Page already exists?</text><text class="detail" x="594" y="86">Check .core/index.html</text></g>
+<g class="box file"><g transform="translate(1030 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="63">Save the first page</text><text class="detail" x="1030" y="86">Record its fingerprint</text></g>
+<g class="box file"><g transform="translate(158 251)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="247">Existing page</text><text class="detail" x="158" y="270">Body and saved fingerprint</text></g>
+<g class="box decision"><g transform="translate(594 251)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="247">Fingerprint matches?</text><text class="detail" x="594" y="270">Recompute from the body</text></g>
+<g class="box stop"><g transform="translate(1030 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="247">Keep the edited page</text><text class="detail" x="1030" y="270">Report the conflict</text></g>
+<g class="box action"><g transform="translate(158 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="431">Skip the write</text><text class="detail" x="158" y="454">Current page is up to date</text></g>
+<g class="box decision"><g transform="translate(594 435)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="431">New diagram differs?</text><text class="detail" x="594" y="454">Compare the two pages</text></g>
+<g class="box file"><g transform="translate(1030 435)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="431">Replace the page</text><text class="detail" x="1030" y="454">Reload to see the change</text></g>
+</svg></div></section>
+<section id="node-engine.reader"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-engine">Diagram builder</a><span> / </span><b>Contract reader</b></nav>
+<h1>Which project files define a component?</h1>
+<input class="fit" type="checkbox" id="fit-engine.reader"><label for="fit-engine.reader">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 502" style="min-width:998px;max-width:1367px;min-height:422px" role="group" aria-label="Contract reader">
+<g class="edge" aria-label="file names"><path d="M297 67 L452 67" marker-end="url(#tip)"/><text class="caption" x="374.5" y="57">file names</text></g>
+<g class="edge" aria-label="header fields"><path d="M594 115 L594 200" marker-end="url(#tip)"/><rect x="584" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="162.5">header fields</text></g>
+<g class="edge" aria-label="malformed header"><path d="M733 67 L888 67" marker-end="url(#tip)"/><text class="caption" x="810.5" y="57">malformed header</text></g>
+<g class="edge" aria-label="no"><path d="M448 251 L300 251" marker-end="url(#tip)"/><text class="caption" x="374" y="241">no</text></g>
+<g class="edge" aria-label="yes"><path d="M740 251 L888 251" marker-end="url(#tip)"/><text class="caption" x="814" y="241">yes</text></g>
+<g class="edge" aria-label="parts"><path d="M946 299 V331 Q946 343 934 343 H690 Q678 343 678 355 L678 384" marker-end="url(#tip)"/><text class="caption" x="812" y="333">parts</text></g>
+<g class="edge" aria-label="shared rules"><path d="M891 435 L736 435" marker-end="url(#tip)"/><text class="caption" x="813.5" y="425">shared rules</text></g>
+<g class="edge" aria-label="owner hierarchy"><path d="M455 435 L300 435" marker-end="url(#tip)"/><text class="caption" x="377.5" y="425">owner hierarchy</text></g>
+<g class="box file"><g transform="translate(158 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="63">Project files</text><text class="detail" x="158" y="86">From Git</text></g>
+<g class="box action"><g transform="translate(594 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="594" y="63">Open each SPEC.md</text><text class="detail" x="594" y="86">Read the top section</text></g>
+<g class="box stop"><g transform="translate(1030 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="63">Stop the build</text><text class="detail" x="1030" y="86">Identify the invalid file</text></g>
+<g class="box action"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="247">Ordinary prose</text><text class="detail" x="158" y="270">Creates no component</text></g>
+<g class="box decision"><g transform="translate(594 251)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="247">Part declared?</text><text class="detail" x="594" y="270">Check identity and kind</text></g>
+<g class="box file"><g transform="translate(1030 251)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="247">Component record</text><text class="detail" x="1030" y="270">Owner, rules, dependencies</text></g>
+<g class="box action"><g transform="translate(158 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="431">Check source owners</text><text class="detail" x="158" y="454">Reject conflicting claims</text></g>
+<a href="#node-engine.graph" xlink:href="./index.html#node-engine.graph" aria-label="Inside Relationship checks"><g class="box part"><g transform="translate(594 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="431">Relationship checks</text><text class="detail" x="594" y="454">Validate the hierarchy</text></g></a>
+<g class="box file"><g transform="translate(1030 435)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="431">Shared constraints</text><text class="detail" x="1030" y="454">ARCHITECTURE.md</text></g>
+</svg></div></section>
+<section id="node-engine.render"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-engine">Diagram builder</a><span> / </span><b>Diagram renderer</b></nav>
+<h1>How does a component open into another diagram?</h1>
+<input class="fit" type="checkbox" id="fit-engine.render"><label for="fit-engine.render">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 318" style="min-width:998px;max-width:1367px;min-height:268px" role="group" aria-label="Diagram renderer">
+<g class="edge" aria-label="components"><path d="M297 67 L452 67" marker-end="url(#tip)"/><text class="caption" x="374.5" y="57">components</text></g>
+<g class="edge" aria-label="boxes and links"><path d="M733 67 L888 67" marker-end="url(#tip)"/><text class="caption" x="810.5" y="57">boxes and links</text></g>
+<g class="edge" aria-label="vector drawings"><path d="M1030 115 L1030 200" marker-end="url(#tip)"/><rect x="1020" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="1030" y="162.5">vector drawings</text></g>
+<g class="edge" aria-label="linked diagrams"><path d="M891 251 L736 251" marker-end="url(#tip)"/><text class="caption" x="813.5" y="241">linked diagrams</text></g>
+<g class="edge" aria-label="box link"><path d="M297 251 L452 251" marker-end="url(#tip)"/><text class="caption" x="374.5" y="241">box link</text></g>
+<g class="box file"><g transform="translate(158 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="63">Verified connections</text><text class="detail" x="158" y="86">Owners and dependencies</text></g>
+<a href="#node-engine.render.layout" xlink:href="./index.html#node-engine.render.layout" aria-label="Inside View selection"><g class="box part"><g transform="translate(594 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="63">View selection</text><text class="detail" x="594" y="86">Choose each part’s diagram</text></g></a>
+<a href="#node-engine.render.svg" xlink:href="./index.html#node-engine.render.svg" aria-label="Inside Vector drawing"><g class="box part"><g transform="translate(1030 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="1030" y="63">Vector drawing</text><text class="detail" x="1030" y="86">Draw shapes and arrows</text></g></a>
+<g class="box actor"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="46"/></g><text class="title" x="158" y="247">Select a dark box</text><text class="detail" x="158" y="270">The address changes locally</text></g>
+<g class="box action"><g transform="translate(594 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="594" y="247">Show the linked view</text><text class="detail" x="594" y="270">Keep a link to the parent</text></g>
+<g class="box file"><g transform="translate(1030 251)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="247">One HTML file</text><text class="detail" x="1030" y="270">All diagrams embedded</text></g>
+</svg></div></section>
+<section id="node-engine.render.layout"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-engine">Diagram builder</a><span> / </span><a href="#node-engine.render">Diagram renderer</a><span> / </span><b>View selection</b></nav>
+<h1>Where do the boxes and arrows come from?</h1>
+<input class="fit" type="checkbox" id="fit-engine.render.layout"><label for="fit-engine.render.layout">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 318" style="min-width:998px;max-width:1367px;min-height:268px" role="group" aria-label="View selection">
+<g class="edge" aria-label="design"><path d="M297 67 L445 67" marker-end="url(#tip)"/><text class="caption" x="371" y="57">design</text></g>
+<g class="edge" aria-label="yes"><path d="M740 67 L888 67" marker-end="url(#tip)"/><text class="caption" x="814" y="57">yes</text></g>
+<g class="edge" aria-label="no"><path d="M510 115 V147 Q510 159 498 159 H254 Q242 159 242 171 L242 200" marker-end="url(#tip)"/><text class="caption" x="376" y="149">no</text></g>
+<g class="edge" aria-label="layout"><path d="M946 115 V147 Q946 159 934 159 H690 Q678 159 678 171 L678 200" marker-end="url(#tip)"/><text class="caption" x="812" y="149">layout</text></g>
+<g class="edge" aria-label="known links"><path d="M297 251 L452 251" marker-end="url(#tip)"/><text class="caption" x="374.5" y="241">known links</text></g>
+<g class="edge" aria-label="one view"><path d="M733 251 L888 251" marker-end="url(#tip)"/><text class="caption" x="810.5" y="241">one view</text></g>
+<g class="box file"><g transform="translate(158 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="63">One component</text><text class="detail" x="158" y="86">Its contract and children</text></g>
+<g class="box decision"><g transform="translate(594 67)"><path d="M-116 -47 H116 L145 0 116 47 H-116 L-145 0 Z"/></g><text class="title" x="594" y="63">Diagram supplied?</text><text class="detail" x="594" y="86">Look in the part’s contract</text></g>
+<g class="box action"><g transform="translate(1030 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="63">Use its layout</text><text class="detail" x="1030" y="86">Keep the named connections</text></g>
+<g class="box action"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="247">Show the known links</text><text class="detail" x="158" y="270">Ownership or requirements</text></g>
+<g class="box action"><g transform="translate(594 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="594" y="247">Prepare a view</text><text class="detail" x="594" y="270">Link to child diagrams</text></g>
+<g class="box file"><g transform="translate(1030 251)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="247">Embed in the page</text><text class="detail" x="1030" y="270">Repeat for every component</text></g>
+</svg></div></section>
+<section id="node-engine.render.svg"><nav><a href="#node-core">CORE</a><span> / </span><a href="#node-engine">Diagram builder</a><span> / </span><a href="#node-engine.render">Diagram renderer</a><span> / </span><b>Vector drawing</b></nav>
+<h1>How does the builder draw an arrow between parts?</h1>
+<input class="fit" type="checkbox" id="fit-engine.render.svg"><label for="fit-engine.render.svg">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 502" style="min-width:998px;max-width:1367px;min-height:422px" role="group" aria-label="Vector drawing">
+<g class="edge" aria-label="coordinates"><path d="M297 67 L452 67" marker-end="url(#tip)"/><text class="caption" x="374.5" y="57">coordinates</text></g>
+<g class="edge" aria-label="box boundaries"><path d="M594 115 L594 200" marker-end="url(#tip)"/><rect x="584" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="162.5">box boundaries</text></g>
+<g class="edge" aria-label="direction"><path d="M1030 115 V239 Q1030 251 1018 251 L736 251" marker-end="url(#tip)"/><text class="caption" x="883" y="241">direction</text></g>
+<g class="edge" aria-label="paths"><path d="M455 251 L300 251" marker-end="url(#tip)"/><text class="caption" x="377.5" y="241">paths</text></g>
+<g class="edge" aria-label="shapes and links"><path d="M158 299 L158 384" marker-end="url(#tip)"/><rect x="148" y="331.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="158" y="346.5">shapes and links</text></g>
+<g class="box file"><g transform="translate(158 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="63">Boxes</text><text class="detail" x="158" y="86">Positions and labels</text></g>
+<g class="box action"><g transform="translate(594 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="594" y="63">Place each shape</text><text class="detail" x="594" y="86">Compute its boundaries</text></g>
+<g class="box file"><g transform="translate(1030 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="1030" y="63">Arrows</text><text class="detail" x="1030" y="86">From, to and what moves</text></g>
+<g class="box action"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="247">Link component boxes</text><text class="detail" x="158" y="270">Open deeper diagrams</text></g>
+<g class="box action"><g transform="translate(594 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="594" y="247">Route the lines</text><text class="detail" x="594" y="270">End at the box boundary</text></g>
+<g class="box file"><g transform="translate(158 435)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="431">Vector drawing</text><text class="detail" x="158" y="454">Scales with the browser</text></g>
+</svg></div></section>
+<section id="node-core"><nav><b>CORE</b></nav>
+<h1>When will my project changes appear in the diagram?</h1>
+<input class="fit" type="checkbox" id="fit-core"><label for="fit-core">Fit diagram</label>
+<div class="canvas"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1188 686" style="min-width:998px;max-width:1367px;min-height:577px" role="group" aria-label="CORE">
+<g class="edge" aria-label="read by"><path d="M297 67 L452 67" marker-end="url(#tip)"/><text class="caption" x="374.5" y="57">read by</text></g>
+<g class="edge" aria-label="guides the agent"><path d="M891 67 L736 67" marker-end="url(#tip)"/><text class="caption" x="813.5" y="57">guides the agent</text></g>
+<g class="edge" aria-label="checked behavior"><path d="M594 115 L594 200" marker-end="url(#tip)"/><rect x="584" y="147.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="162.5">checked behavior</text></g>
+<g class="edge" aria-label="after saving"><path d="M678 115 V147 Q678 159 690 159 H934 Q946 159 946 171 L946 200" marker-end="url(#tip)"/><text class="caption" x="812" y="149">after saving</text></g>
+<g class="edge" aria-label="parts &amp; connections"><path d="M594 299 L594 384" marker-end="url(#tip)"/><rect x="584" y="331.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="346.5">parts &amp; connections</text></g>
+<g class="edge" aria-label="file names"><path d="M158 299 V423 Q158 435 170 435 L452 435" marker-end="url(#tip)"/><text class="caption" x="305" y="425">file names</text></g>
+<g class="edge" aria-label="starts"><path d="M1030 299 V423 Q1030 435 1018 435 L736 435" marker-end="url(#tip)"/><text class="caption" x="883" y="425">starts</text></g>
+<g class="edge" aria-label="broken link or manual edit"><path d="M510 483 V515 Q510 527 498 527 H254 Q242 527 242 539 L242 568" marker-end="url(#tip)"/><text class="caption" x="376" y="500">broken link or</text><text class="caption" x="376" y="517">manual edit</text></g>
+<g class="edge" aria-label="checks pass"><path d="M594 483 L594 568" marker-end="url(#tip)"/><rect x="584" y="515.5" width="20" height="20" fill="#fafbf9"/><text class="caption" x="594" y="530.5">checks pass</text></g>
+<g class="edge" aria-label="open or reload"><path d="M733 619 L888 619" marker-end="url(#tip)"/><text class="caption" x="810.5" y="609">open or reload</text></g>
+<g class="box file"><g transform="translate(158 67)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="158" y="63">Code &amp; tests</text><text class="detail" x="158" y="86">What the service does</text></g>
+<g class="box actor"><g transform="translate(594 67)"><rect x="-138" y="-47" width="276" height="94" rx="46"/></g><text class="title" x="594" y="63">Your coding agent</text><text class="detail" x="594" y="86">Traces a real request</text></g>
+<a href="#node-agent" xlink:href="./index.html#node-agent" aria-label="Inside CORE skill"><g class="box part"><g transform="translate(1030 67)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="1030" y="63">CORE skill</text><text class="detail" x="1030" y="86">Loaded when you type $core</text></g></a>
+<g class="box actor"><g transform="translate(158 251)"><rect x="-138" y="-47" width="276" height="94" rx="46"/></g><text class="title" x="158" y="247">Git</text><text class="detail" x="158" y="270">Finds files in the project</text></g>
+<g class="box file"><g transform="translate(594 251)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="594" y="247">Component contracts</text><text class="detail" x="594" y="270">Saved descriptions of parts</text></g>
+<g class="box action"><g transform="translate(1030 251)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="1030" y="247">Build request</text><text class="detail" x="1030" y="270">Agent runs the view command</text></g>
+<a href="#node-engine" xlink:href="./index.html#node-engine" aria-label="Inside Diagram builder"><g class="box part"><g transform="translate(594 435)"><rect x="-138" y="-47" width="276" height="94" rx="13"/><path class="zoom" d="M108 -28 h12 v12 M120 -28 l-12 12"/></g><text class="title" x="594" y="431">Diagram builder</text><text class="detail" x="594" y="454">Checks and draws the system</text></g></a>
+<g class="box stop"><g transform="translate(158 619)"><rect x="-138" y="-47" width="276" height="94" rx="13"/></g><text class="title" x="158" y="615">Build stops</text><text class="detail" x="158" y="638">Old page stays on disk</text></g>
+<g class="box file"><g transform="translate(594 619)"><path d="M-137 -46 H113 L137 -22 V46 H-137 Z"/><path d="M113 -46 V-22 H137" fill="none"/></g><text class="title" x="594" y="615">Saved diagram</text><text class="detail" x="594" y="638">.core/index.html</text></g>
+<g class="box actor"><g transform="translate(1030 619)"><rect x="-138" y="-47" width="276" height="94" rx="46"/></g><text class="title" x="1030" y="615">Your browser</text><text class="detail" x="1030" y="638">Opens the page offline</text></g>
+</svg></div></section>
+</body></html>

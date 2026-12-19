@@ -1,0 +1,284 @@
+{
+  "title": "CORE",
+  "flows": [
+    {
+      "name": "Build the guide",
+      "question": "What happens when I run CORE’s optional analyze command?",
+      "why": "Running ./core reads an answer. Running ./core analyze rebuilds a guide. It also refreshes this diagram when the project has a saved design.",
+      "limit": "File names and imports cannot explain why a business rule exists. The explanations here were written after inspecting source and tests.",
+      "steps": [
+        {
+          "name": "File discovery",
+          "job": "Find the project files without starting the application.",
+          "rule": "Git supplies names and applies ignore rules. Without a checkout, CORE asks Git to work with temporary metadata outside the folder. It stops if Git fails.",
+          "transfer": "Project paths",
+          "via": "In-memory set of relative file names. No application code runs.",
+          "source": "src/core.mjs",
+          "anchor": "'ls-files','-z'",
+          "check": "tests/cli.test.mjs"
+        },
+        {
+          "name": "Evidence check",
+          "job": "Decide whether saved explanations need another look.",
+          "rule": "Read the files cited in each note. Compare their contents with the versions saved by the last review. Missing evidence and changed evidence produce different warnings.",
+          "transfer": "Topics and warnings",
+          "via": "Each summary carries a topic name, state and files to recheck. This is a handoff inside one process.",
+          "source": "src/core.mjs",
+          "anchor": "const state=problems.length",
+          "check": "tests/cli.test.mjs"
+        },
+        {
+          "name": "Guide builder",
+          "job": "Join the file survey to the explanations of what the system does.",
+          "rule": "Treat imports as clues. Use the separate design record for responsibilities, handoffs and failure cases. A file list alone cannot establish who owns a decision.",
+          "transfer": "Rendered pages",
+          "via": "The writer receives Markdown and, if present, a separate design for the browser.",
+          "source": "src/analysis.mjs",
+          "anchor": "export function report(",
+          "check": "tests/cli.test.mjs"
+        },
+        {
+          "name": "Protected writer",
+          "job": "Save the guide without silently erasing manual edits.",
+          "rule": "Compare the fingerprint in each generated page with its contents before replacing it. Put corrections in the notes or design record so they survive regeneration.",
+          "transfer": "Saved guide",
+          "via": "Read .core/README.md. It links to a diagram only if a design was supplied.",
+          "source": "src/core.mjs",
+          "anchor": "function generated(",
+          "check": "tests/cli.test.mjs"
+        }
+      ],
+      "cases": [
+        {
+          "name": "First scan",
+          "trigger": "A project has source files but no saved design.",
+          "result": "The text guide offers a question for the agent. No diagram is generated.",
+          "trace": [
+            "Collect eligible paths.",
+            "There are no saved explanations to compare.",
+            "Label possible imports as guesses.",
+            "Write the text guide only."
+          ]
+        },
+        {
+          "name": "With a design",
+          "trigger": "Run ./core analyze here after saving a workflow.",
+          "result": "The new guide links to this interactive walkthrough.",
+          "trace": [
+            "Collect paths including src/core.mjs.",
+            "Compare saved source versions.",
+            "Resolve each cited line against current source.",
+            "Refresh both pages and preserve the editable design."
+          ]
+        },
+        {
+          "name": "Manual edit",
+          "trigger": "Someone typed a correction straight into the generated guide.",
+          "result": "Generation stops. The edited guide survives.",
+          "trace": [
+            "Read the same project paths.",
+            "The notes themselves may be unchanged.",
+            "Prepare a replacement in memory.",
+            "Reject the changed page. Move the correction into the note before regenerating."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Review a change",
+      "question": "Can I trust an old explanation?",
+      "why": "Try changing a file that a note depends on. CORE checks whether the evidence still matches. You decide whether the explanation is still true.",
+      "limit": "A change in an uncited caller can escape detection. Only the listed files participate in the comparison.",
+      "steps": [
+        {
+          "name": "Topic reader",
+          "job": "Find the explanation a developer saved.",
+          "rule": "For the replay topic, read .core/notes/replay.md and its Evidence list. Reject unsafe paths and duplicate entries.",
+          "transfer": "Cited files",
+          "via": "The note names the files that support its claims. Paths are relative to the project root.",
+          "source": "src/core.mjs",
+          "anchor": "const note='.core/notes/'",
+          "check": "tests/cli.test.mjs"
+        },
+        {
+          "name": "Fingerprint calculation",
+          "job": "Turn each file into a compact value that changes with its contents.",
+          "rule": "Read the note and each cited file separately. Missing or excluded files cannot count as unchanged.",
+          "transfer": "Current versions",
+          "via": "A map from each cited path to its fingerprint. A missing entry is recorded as a problem.",
+          "source": "src/core.mjs",
+          "anchor": "hashes.set(file,bytes",
+          "check": "tests/cli.test.mjs"
+        },
+        {
+          "name": "Comparison",
+          "job": "Identify which evidence changed since the last recorded check.",
+          "rule": "Compare the current values with .core/reviews/replay.json. These machine records contain fingerprints, not the explanation or a history of approvals.",
+          "transfer": "Review state",
+          "via": "Unreviewed means no baseline. Incomplete means missing evidence. Stale means a recorded input changed.",
+          "source": "src/core.mjs",
+          "anchor": "const changes=old",
+          "check": "tests/cli.test.mjs"
+        },
+        {
+          "name": "Developer review",
+          "job": "Show which claims need inspection and let the developer keep the original intent.",
+          "rule": "Only review with --apply records a new baseline. Reading a topic never marks it approved or runs a test.",
+          "transfer": "Decision",
+          "via": "Inspect the rule before recording new versions.",
+          "source": "src/core.mjs",
+          "anchor": "write(base,JSON.stringify",
+          "check": "tests/cli.test.mjs"
+        }
+      ],
+      "cases": [
+        {
+          "name": "Rule changed",
+          "trigger": "The unique purchase constraint is removed from store.ts.",
+          "result": "Recheck the replay promise before trusting it.",
+          "trace": [
+            "The note cites store.ts.",
+            "The new value differs.",
+            "The note becomes stale.",
+            "Inspect the constraint and run the restart check."
+          ]
+        },
+        {
+          "name": "Comment changed",
+          "trigger": "Only a comment in store.ts changes.",
+          "result": "The same warning appears even though behavior may be identical.",
+          "trace": [
+            "The note still cites store.ts.",
+            "Even a comment changes the value.",
+            "The note becomes stale.",
+            "Check the edit before recording a new baseline."
+          ]
+        },
+        {
+          "name": "Unrelated change",
+          "trigger": "Only a guide outside the replay evidence changes.",
+          "result": "The replay note stays unchanged.",
+          "trace": [
+            "The guide is outside this topic.",
+            "All cited file contents match.",
+            "No replay warning appears.",
+            "No new review is required by this comparison."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Replay a purchase",
+      "question": "Why could buying 10 lead to selling 14?",
+      "why": "In this simulation a purchase completes in two parts, called fills. Each fill should create one plan to sell the same quantity. The seller and the local plan keeper have separate records.",
+      "limit": "The sender is invoked by the test. There is no automatic worker or live exchange. Unknown plans can remain unresolved indefinitely.",
+      "steps": [
+        {
+          "name": "Fill decoder",
+          "job": "Reject unusable purchase notifications before saving anything.",
+          "rule": "Require identifiers and positive whole units. A missing execution identifier makes it impossible to distinguish a repeat from a new purchase.",
+          "transfer": "Validated fill",
+          "via": "The handler calls decode with a notification and receives venue, account, market, order, execution, quantity and level.",
+          "source": "fixtures/grid-replay/src/listener.ts",
+          "anchor": "throw Error('invalid identity')",
+          "check": "fixtures/grid-replay/tests/fill.test.ts"
+        },
+        {
+          "name": "Sale planner",
+          "job": "Decide whether two notifications represent the same purchase.",
+          "rule": "Combine venue, account, market, order and execution. The order alone is too broad because it can include several fills. The defective control remembers identities only until restart.",
+          "transfer": "Identity and quantity",
+          "via": "A direct call to record carries the identity, units and a target one grid level above the fill. The control passes a null identity.",
+          "source": "fixtures/grid-replay/src/fill-processor.ts",
+          "anchor": "const key = JSON.stringify",
+          "check": "fixtures/grid-replay/tests/restart.test.ts"
+        },
+        {
+          "name": "Plan store",
+          "job": "Keep one durable plan per execution, including work still waiting to be sent.",
+          "rule": "SQLite stores the identity and plan together. A repeat keeps the existing row. A different quantity for that identity raises a conflict. The control allows repeated null keys.",
+          "transfer": "Pending sale",
+          "via": "The sender reads the oldest pending row from SQLite on a separate call. This connection exists even though the planner never calls the sender.",
+          "source": "fixtures/grid-replay/src/store.ts",
+          "anchor": "identity TEXT UNIQUE",
+          "check": "fixtures/grid-replay/tests/restart.test.ts"
+        },
+        {
+          "name": "Sender",
+          "job": "Prevent blind retries when the outcome is uncertain.",
+          "rule": "Claim a pending row by marking it unknown before sending. Only a reply changes it to accepted. A later call skips unknown rows.",
+          "transfer": "Submission and reply",
+          "via": "The simulated recipient gets the row id, quantity and price level. A thrown error can mean the sale already happened.",
+          "source": "fixtures/grid-replay/src/executor.ts",
+          "anchor": "SET state='unknown'",
+          "check": "fixtures/grid-replay/tests/recovery.test.ts"
+        },
+        {
+          "name": "Fake venue",
+          "job": "Provide an independent record of sales actually accepted.",
+          "rule": "The venue logs a sale before it can lose the reply. It allows duplicate submissions so the test can catch an extra sale.",
+          "transfer": "Ledger",
+          "via": "The ledger persists separately from the local plan store.",
+          "source": "fixtures/grid-replay/src/fake-venue.ts",
+          "anchor": "INSERT INTO sells",
+          "check": "fixtures/grid-replay/tests/recovery.test.ts"
+        }
+      ],
+      "cases": [
+        {
+          "name": "Replay after restart",
+          "trigger": "Buy A for 4 and B for 6. Restart and replay A.",
+          "result": "Two plans, 10 units. The restart test stops at the local store.",
+          "trace": [
+            "A is still valid.",
+            "A retains its original execution identity.",
+            "The unique key prevents another 4 units."
+          ]
+        },
+        {
+          "name": "Defective control",
+          "trigger": "Repeat the same sequence with memory-only duplicate detection.",
+          "result": "Three plans, 14 units. Four extra units were planned.",
+          "trace": [
+            "The repeat passes validation.",
+            "Restart erased the list of known fills.",
+            "Null identities allow another row of 4."
+          ]
+        },
+        {
+          "name": "Two equal fills",
+          "trigger": "Two different executions each buy 4 on one order.",
+          "result": "Two plans, 8 units. Equal amounts do not imply a replay.",
+          "trace": [
+            "Both amounts are valid.",
+            "The execution identifiers differ.",
+            "Both keys are inserted."
+          ]
+        },
+        {
+          "name": "Reply lost",
+          "trigger": "Send a plan for 4. The recipient accepts it but the reply disappears.",
+          "result": "Local state unknown. The venue recorded one sale.",
+          "trace": [
+            "The fill passes validation.",
+            "Prepare 4 units at level 3.",
+            "One pending plan is available.",
+            "Mark unknown. A missing reply prevents confirmation.",
+            "Record 4 units before throwing the reply error."
+          ]
+        },
+        {
+          "name": "Stop before send",
+          "trigger": "Stop after claiming a plan for 4, before submitting it.",
+          "result": "Local state unknown. The venue recorded zero sales.",
+          "trace": [
+            "The fill passes validation.",
+            "Prepare 4 units at level 3.",
+            "One pending plan is available.",
+            "Mark unknown and stop. The next attempt skips this row."
+          ]
+        }
+      ]
+    }
+  ]
+}

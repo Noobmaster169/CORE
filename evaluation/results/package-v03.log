@@ -1,0 +1,75 @@
+Preview for /tmp/tmp.afECxbEqfh/project
+Create .core/core.mjs
+Create .core/explorer.html.template
+Create .core/analysis.mjs
+Create .core/notes/README.txt
+Create .agents/skills/core/SKILL.md
+Create .agents/skills/core/analyze.md
+Create .agents/skills/core/explain.md
+Create .agents/skills/core/design.md
+Create .agents/skills/core/implement.md
+Create .agents/skills/core/review.md
+Create .agents/skills/core/templates/contract.md
+Create .agents/skills/core/templates/decision.md
+Create .agents/skills/core/templates/review.md
+Create .agents/skills/core/workflow.md
+Create AGENTS.md
+<!-- CORE v1 -->
+For repository explanations, design, implementation and review, read .agents/skills/core/SKILL.md and .agents/skills/core/workflow.md.
+Explain the user-visible consequence, the deciding rule and its limits. Preserve existing instructions and owner decisions.
+<!-- /CORE -->
+Repeat with --apply to install.
+Installed in /tmp/tmp.afECxbEqfh/project
+Create .core/core.mjs
+Create .core/explorer.html.template
+Create .core/analysis.mjs
+Create .core/notes/README.txt
+Create .agents/skills/core/SKILL.md
+Create .agents/skills/core/analyze.md
+Create .agents/skills/core/explain.md
+Create .agents/skills/core/design.md
+Create .agents/skills/core/implement.md
+Create .agents/skills/core/review.md
+Create .agents/skills/core/templates/contract.md
+Create .agents/skills/core/templates/decision.md
+Create .agents/skills/core/templates/review.md
+Create .agents/skills/core/workflow.md
+Create AGENTS.md
+<!-- CORE v1 -->
+For repository explanations, design, implementation and review, read .agents/skills/core/SKILL.md and .agents/skills/core/workflow.md.
+Explain the user-visible consequence, the deciding rule and its limits. Preserve existing instructions and owner decisions.
+<!-- /CORE -->
+Run node .core/core.mjs analyze from the project root. Then open .core/README.md.
+Git tracked and nonignored untracked paths. Starting points are guesses.
+12 matching files. 0 omitted.
+src (5), tests (5), (root) (2)
+contracts
+  AGENTS.md
+  SPEC.md
+tests
+  tests/fill.test.ts
+  tests/helpers.ts
+  tests/recovery.test.ts
+  tests/restart.test.ts
+  tests/worker.ts
+other
+  src/executor.ts
+  src/fake-venue.ts
+  src/fill-processor.ts
+  src/listener.ts
+  src/store.ts
+Open in a browser: file:///tmp/tmp.afECxbEqfh/project/.core/explorer.html
+File clues only. Ask the agent to trace a workflow and save .core/design.json.
+Text guide: /tmp/tmp.afECxbEqfh/project/.core/README.md
+Git tracked and nonignored untracked paths.
+Compared with each saved review. Unchanged files do not prove correctness.
+replay [unreviewed] Replay
+replay [unreviewed] Replay
+.core/notes/replay.md
+SPEC.md
+src/store.ts
+src/executor.ts
+Recorded file versions. No test or approval implied.
+replay [unchanged] Replay
+  changed: src/store.ts
+c7de09f08d930511863b020d29e6829b2c93d650bd332aeddf5f6667f8bc8bba  /root/ai/fiber/research/core/releases/core-0.3.0.tar.gz

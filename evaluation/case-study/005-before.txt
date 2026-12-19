@@ -1,0 +1,103 @@
+# CORE
+
+**How can you delegate the work of writing software and still know enough to change it yourself?**
+
+Suppose an agent says it fixed duplicate orders. You see a successful demonstration.
+Tomorrow a customer intentionally places two identical orders. Will the second one disappear?
+The answer depends on what the agent decided “duplicate” means. That decision can be buried
+in one line of code. You need to know what the line does, why it was chosen and what would
+break if you changed it.
+
+CORE stands for **Component-Oriented Reasoning and Engineering**. A component is a part
+of a system with a responsibility you can describe. For example, one part decides whether
+a request is new. Another carries it out. Knowing who decides and who acts tells you where
+to look when the outcome surprises you.
+
+This repository coordinates the design, development and research of CORE. **CORE itself
+is our first project under study.** We want someone opening this folder without the chat
+to recover our decisions and be able to challenge them.
+
+## Start here
+
+**[Open the component explorer](.core/explorer.html)** in your browser.
+Select **Replay a purchase** and compare **Reply lost** with **Stop before send**.
+Why does the sender see the same status even though only one sale went through?
+Select the arrow between the sender and the venue to inspect their exchange.
+
+For CORE itself choose **Build the guide** or **Review a change**.
+[Read the same workflows in Markdown](.core/README.md) if your editor
+does not open local HTML. The [design record](.core/design.json) contains
+the explanations behind both views. Run `./core view` to regenerate them.
+
+## Try CORE today
+
+[Install the 0.3.0 preview](QUICKSTART.md) in a trusted project with Codex, Node 24
+and Git. You can run the installer from this directory or unpack the
+[portable release](releases/core-0.3.0.tar.gz). Nothing is published externally.
+
+To try it here without installing anything, run `./core context freshness`.
+That reads [our own explanation](.core/notes/freshness.md) of how CORE decides
+when to flag previous work. Run `./core status` to see the other topics.
+
+## What exists today?
+
+One part of the product is a set of written instructions for a coding agent. We call that a
+*skill*. The agent reads them, investigates the software and explains what it found.
+The instructions cannot guarantee that the agent follows them. Our first attempt
+demonstrated exactly that problem.
+
+| Responsibility | Where it lives | How to tell if it worked |
+|---|---|---|
+| Define what the developer should be able to do | [Engineering guide, sections 1 and 6](docs/CORE-Engineering-Guide.md) | Can the developer predict a new case and find what determines the answer? |
+| Direct an agent working here | [Project instructions](AGENTS.md) and [skill](skills/core/SKILL.md) | Does the explanation expose the decision, its consequences and limits? |
+| Remember explanations and flag changes | [Local tool](src/core.mjs) and [workflow](src/workflow.md) | Does a later session find the exact supporting files that changed? |
+| Give the agent something small to investigate | [Simulated order system](fixtures/grid-replay/SPEC.md) | Can we reproduce a mistake and show why the correction works? |
+| Evaluate our own work | [Case 001](evaluation/case-study/001/README.md) and [experiment record](evaluation/protocol.md) | What did the tests establish? What did the developer report? What remains unknown? |
+
+## Our first real use of CORE
+
+You asked how to organize this project. I built an example and reported nine passing
+checks. I skipped the explanation of why we needed that example. You pointed out that
+the report left you dependent on the agent to interpret its work.
+
+That correction changes how we develop CORE. When an agent makes a consequential
+choice, it should show how the choice changes an outcome. The next reader should be
+able to inspect the reason in this repository, even if the conversation disappears.
+[Case 001](evaluation/case-study/001/README.md) records what changed and how to check it.
+
+## Why we built a simulated order system
+
+Imagine buying ten units. A seller delivers four now and six later. Each completed
+part is called a *fill*. Our invented rule says to prepare a sale for each part.
+After a restart, the system hears about the first four again. Was that a new purchase?
+
+The first version saved the planned sales on disk but kept the list of processed fills
+in temporary memory. Restarting erased the list. The program added four again, planning
+to sell fourteen units after buying ten.
+
+The corrected version stores each fill's identity alongside its planned sale. The
+database refuses a second entry for the same identity. A genuinely new four-unit fill
+has a different identity, so it still counts. The [identity rule](fixtures/grid-replay/src/fill-processor.ts)
+and [database constraint](fixtures/grid-replay/src/store.ts) make that choice inspectable.
+
+There is a second question. Did the sale actually go through? If a reply never arrives,
+the sender may have stopped before sending or the recipient may have acted and lost the
+reply. [The sender](fixtures/grid-replay/src/executor.ts) leaves the outcome unknown.
+This avoids automatically selling twice but can leave a sale unfinished.
+
+This example gives us a way to judge the quality of an explanation. A developer who
+knows only the result “ten” still needs a way to predict what happens when two different
+fills have the same size. The [tests](fixtures/grid-replay/tests/fill.test.ts) let us
+check that prediction. They cannot measure what a reader understood.
+
+## What we have checked
+
+The installed program can recover a saved note and flag a changed source in a new
+process. Codex discovered the installed skill in a clean project. These checks
+do not tell us whether an agent follows the instructions well, how much time
+it saves, or what the developer learned. [Case 002](evaluation/case-study/002.md)
+explains what to observe next.
+
+The [development plan](DEVELOPMENT.md) describes checks and future work. The
+[engineering guide](docs/CORE-Engineering-Guide.md) contains the long-term design
+and research questions.

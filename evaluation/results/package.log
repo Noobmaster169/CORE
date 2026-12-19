@@ -1,0 +1,68 @@
+Preview for /tmp/tmp.HuYxe2h6PX/project
+Create .core/core.mjs
+Create .core/notes/README.txt
+Create .agents/skills/core/SKILL.md
+Create .agents/skills/core/analyze.md
+Create .agents/skills/core/explain.md
+Create .agents/skills/core/design.md
+Create .agents/skills/core/implement.md
+Create .agents/skills/core/review.md
+Create .agents/skills/core/templates/contract.md
+Create .agents/skills/core/templates/decision.md
+Create .agents/skills/core/templates/review.md
+Create .agents/skills/core/workflow.md
+Create AGENTS.md
+<!-- CORE v1 -->
+For repository explanations, design, implementation and review, read .agents/skills/core/SKILL.md and .agents/skills/core/workflow.md.
+Explain the user-visible consequence, the deciding rule and its limits. Preserve existing instructions and owner decisions.
+<!-- /CORE -->
+Repeat with --apply to install.
+Installed in /tmp/tmp.HuYxe2h6PX/project
+Create .core/core.mjs
+Create .core/notes/README.txt
+Create .agents/skills/core/SKILL.md
+Create .agents/skills/core/analyze.md
+Create .agents/skills/core/explain.md
+Create .agents/skills/core/design.md
+Create .agents/skills/core/implement.md
+Create .agents/skills/core/review.md
+Create .agents/skills/core/templates/contract.md
+Create .agents/skills/core/templates/decision.md
+Create .agents/skills/core/templates/review.md
+Create .agents/skills/core/workflow.md
+Create AGENTS.md
+<!-- CORE v1 -->
+For repository explanations, design, implementation and review, read .agents/skills/core/SKILL.md and .agents/skills/core/workflow.md.
+Explain the user-visible consequence, the deciding rule and its limits. Preserve existing instructions and owner decisions.
+<!-- /CORE -->
+Open a fresh Codex session here.
+Git names only, tracked and nonignored untracked. Starting points are guesses.
+12 matching files. 0 omitted.
+src (5), tests (5), (root) (2)
+contracts
+  AGENTS.md
+  SPEC.md
+tests
+  tests/fill.test.ts
+  tests/helpers.ts
+  tests/recovery.test.ts
+  tests/restart.test.ts
+  tests/worker.ts
+other
+  src/executor.ts
+  src/fake-venue.ts
+  src/fill-processor.ts
+  src/listener.ts
+  src/store.ts
+Git inventory and explicit references
+Compared with each saved review. Unchanged files do not prove correctness.
+replay [unreviewed] Replay
+replay [unreviewed] Replay
+.core/notes/replay.md
+SPEC.md
+src/store.ts
+src/executor.ts
+Recorded file versions. No test or approval implied.
+replay [unchanged] Replay
+  changed: src/store.ts
+2b0b42b39a1e353b8f26e50178e0188a39dc6f1d632f8a3e906e0f97b3c5ddd0  /root/ai/fiber/research/core/releases/core-0.1.0.tar.gz

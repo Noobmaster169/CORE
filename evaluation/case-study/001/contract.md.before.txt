@@ -1,0 +1,26 @@
+# [Responsibility] — [stable ID]
+
+## Purpose
+[Outcome and owner. Identify the external effect.]
+
+## Boundary
+[Input, identity, units, output, errors, neighboring responsibilities.]
+
+## How it works
+[One trace from entry through decisions and state changes to the result.]
+
+## Decisions
+[Accepted choice, alternative, reason, authority and date. Identify unknowns.]
+
+## Behavior
+| Input or condition | Intended outcome | Observed behavior | Evidence and scope |
+|---|---|---|---|
+| [Target case] | | | |
+| [Nearby case] | | | |
+| [Failure or recovery] | | | |
+
+## Implementation
+[Source symbols, store constraints, callers and tests at the inspected snapshot.]
+
+## Open issues
+[Unresolved behavior, consequence, smallest useful next check and owner.]

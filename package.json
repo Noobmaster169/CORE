@@ -1,0 +1,10 @@
+{
+  "name": "core-development",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-isolation=none fixtures/grid-replay/tests/*.test.ts",
+    "check": "tsc --noEmit && npm test"
+  },
+  "devDependencies": {"typescript":"5.9.3","@types/node":"22.20.8"}
+}

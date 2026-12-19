@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p releases
+archive="$PWD/releases/core-0.8.0.tar.gz"
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT
+mkdir -p "$temp/core-0.8.0/src" "$temp/core-0.8.0/skills/core/templates"
+mkdir -p "$temp/core-0.8.0/skills/core/agents"
+cp skills/core/agents/openai.yaml "$temp/core-0.8.0/skills/core/agents/"
+cp core QUICKSTART.md "$temp/core-0.8.0/"
+cp src/{core.mjs,analysis.mjs,overview.mjs,explorer.html.template,workflow.md} "$temp/core-0.8.0/src/"
+cp src/{contracts,graph,check-diagram,publish,system,diagram}.mjs "$temp/core-0.8.0/src/"
+mkdir "$temp/core-0.8.0/src/vendor"
+cp src/vendor/{js-yaml.cjs,LICENSE} "$temp/core-0.8.0/src/vendor/"
+cp skills/core/{SKILL,analyze,explain,design,implement,review}.md "$temp/core-0.8.0/skills/core/"
+cp skills/core/templates/{contract,decision,review}.md "$temp/core-0.8.0/skills/core/templates/"
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$temp/bundle.tar.gz" -C "$temp" core-0.8.0
+mkdir "$temp/clean"
+tar -xzf "$temp/bundle.tar.gz" -C "$temp/clean"
+cp -R fixtures/grid-replay "$temp/project"
+cd "$temp/project"
+git init -q
+tool="$temp/clean/core-0.8.0/core"
+# Install the skill from the unpacked release, independent of this repository.
+export CODEX_HOME="$temp/isolated home"
+"$tool" install-skill
+skill="$CODEX_HOME/skills/core"
+test -f "$skill/agents/openai.yaml"
+test -f "$skill/workflow.md"
+test ! -e .agents
+test ! -e AGENTS.md
+"$tool" init
+test ! -e .core
+"$tool" init --apply
+node .core/core.mjs map
+node .core/core.mjs analyze
+test -s .core/README.md
+test ! -e .core/explorer.html
+node .core/core.mjs | grep -F 'Ask your coding agent'
+test ! -e .core/notes
+mkdir .core/notes
+cat > .core/notes/replay.md <<'NOTE'
+# Replay
+The store retains the execution identity after restart. Check the consumer before changing it.
+
+## Evidence
+- `SPEC.md` existing decision
+- `src/store.ts` record()
+- `src/executor.ts` sendNext()
+NOTE
+cp .core/notes/replay.md .core/notes/overview.md
+node .core/core.mjs view
+test -s .core/index.html
+grep -F 'Service hierarchy' .core/index.html
+node .core/core.mjs validate
+node .core/core.mjs review replay --apply
+node .core/core.mjs context replay | grep -F '[unchanged]'
+sed -i 's/identity TEXT UNIQUE/identity TEXT/' src/store.ts
+node .core/core.mjs diff | grep -F 'changed: src/store.ts'
+# Exercise the installed graph reader separately from the older note format.
+mkdir "$temp/model"
+cd "$temp/model"
+"$tool" init --apply >/dev/null
+cat > SPEC.md <<'MODEL'
+---
+id: example
+parent: null
+kind: system
+contract: {purpose: Explain an installed service}
+design:
+  children: [app]
+  diagram:
+    question: What files can the reader see?
+    nodes:
+      folder: {at: [0, 0], label: Project, kind: file}
+      app: {at: [1, 0]}
+    edges:
+    - [folder, app, eligible files]
+---
+# Sample service
+MODEL
+mkdir app
+cat > app/SPEC.md <<'MODEL'
+---
+id: app
+parent: example
+kind: container
+contract: {provides: [Read a project]}
+---
+# Project reader
+MODEL
+node "$skill/scripts/core.mjs" validate >/dev/null
+node "$skill/scripts/core.mjs" view
+grep -q 'href="#node-app"' .core/index.html
+grep -q 'eligible files' .core/index.html
+test ! -e .core/README.md
+node .core/core.mjs context app | grep -F 'Sample service / Project reader'
+cp "$temp/bundle.tar.gz" "$archive"
+sha256sum "$archive"

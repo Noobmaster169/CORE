@@ -1,0 +1,13 @@
+✔ preview, preserve instructions, repeat installation, inventory exclusions (351.262026ms)
+✔ new processes recover a topic, identify only changed references and surface deleted notes (694.45928ms)
+✔ unsafe links, traversal, ignored evidence and malformed notes fail closed (355.12354ms)
+✔ setup never overwrites a conflicting file (44.481871ms)
+✔ setup refuses symlinked instructions and out-of-root writes (93.517477ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1561.391363

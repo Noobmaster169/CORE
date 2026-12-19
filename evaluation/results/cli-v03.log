@@ -1,0 +1,17 @@
+✔ preview, preserve instructions, repeat installation, inventory exclusions (401.21448ms)
+✔ new processes recover a topic, identify only changed references and surface deleted notes (940.360961ms)
+✔ unsafe links, traversal, ignored evidence and malformed notes fail closed (668.72243ms)
+✔ setup never overwrites a conflicting file (80.301961ms)
+✔ setup refuses symlinked instructions and out-of-root writes (190.674759ms)
+✔ analyze writes a linked report, detects local imports and protects edits (497.57847ms)
+✔ no checkout, existing overview and stale evidence (581.090535ms)
+✔ design validation, source drift, inert HTML and protected generated output (532.114903ms)
+✔ navigate a handoff and compare two different causes of an unknown sale (20.941759ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3949.729939

@@ -1,0 +1,6 @@
+# Implement
+Confirm scope and baseline edits. Use a focused failing check or an isolated
+control to reproduce the issue. Change the responsible boundary. Exercise
+the target, neighbor, exception and downstream effect with authorized checks.
+Inspect the diff, preserve unrelated work and record stale evidence.
+Update in-scope contracts without replacing approved intent. Finish with review.md.

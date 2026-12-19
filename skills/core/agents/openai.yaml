@@ -1,0 +1,4 @@
+interface:
+  display_name: "CORE"
+  short_description: "Draw the current repository as a nested system diagram"
+  default_prompt: "Use $core to build or refresh the system diagram for this repository and give me the link."

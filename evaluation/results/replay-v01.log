@@ -1,0 +1,41 @@
+
+> check
+> tsc --noEmit && npm test
+
+
+> test
+> node --test --test-isolation=none fixtures/grid-replay/tests/*.test.ts
+
+✔ control distinguishes replays from equal-size fills (27.802207ms)
+✔ durable distinguishes replays from equal-size fills (17.038647ms)
+✔ reject bad inputs and surface changed payloads (16.633426ms)
+✔ pending work survives closing producer connection (28.588533ms)
+✔ loseReply (25.69082ms)
+✔ stopBeforeSend (31.740337ms)
+(node:127) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:134) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:141) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ control replay after process exit (177.214221ms)
+ℹ rows, units = 3,14
+(node:148) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:155) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ durable replay after process exit (190.362336ms)
+ℹ rows, units = 2,10
+(node:163) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:162) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ two concurrent producers (98.946765ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 692.877853

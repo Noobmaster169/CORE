@@ -1,0 +1,5 @@
+# Explain
+Lead with a prediction for one input. Walk it through the guard, state
+transition and consumer. Change one input and predict again. Link the
+enforcing symbol and a check. State what the check cannot prove. Explain
+why only if a decision record supports it. Offer a next inspection point.

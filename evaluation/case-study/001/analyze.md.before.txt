@@ -1,0 +1,7 @@
+# Analyze
+Locate the closest SPEC.md or existing contract. Check its scope against
+an entry point and a real caller. Map the data through validation, state
+writers, readers and external effects. Include ordering and failure paths.
+Label imports separately from runtime calls and inferred links. Return a
+small map, source symbols, one unknown and a check that could resolve it.
+Use templates/contract.md only when a new record is needed.

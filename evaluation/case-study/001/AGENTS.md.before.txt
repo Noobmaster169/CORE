@@ -1,0 +1,11 @@
+Use CORE for substantial system explanations, feature design, implementation and review.
+Read the relevant existing contracts and trace the affected behavior in current source.
+Explain the important decision using a concrete input, outcome and nearby exception.
+Keep approved intent, observed behavior and test evidence distinct.
+Respect existing repository instructions, scope and user decisions.
+After changes, report what changed, what stayed the same, what was checked and what remains unknown.
+Load detailed CORE guidance only when relevant. If tools are absent, use normal search, Git and tests.
+
+For those tasks, open skills/core/SKILL.md and follow the matching mode file.
+For the replay example start at fixtures/grid-replay/SPEC.md. Run npm run check
+for local verification. Keep the fixture isolated from live systems.

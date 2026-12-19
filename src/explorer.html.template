@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CORE · Component explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182b38;font:15px/1.5 system-ui,sans-serif;background:white}header,nav,.row{display:flex;align-items:center;gap:12px}header{background:#122c38;color:white;padding:15px 3vw}header b{letter-spacing:3px}header span{color:#bdced3}header a{color:white;margin-left:auto}main{display:grid;grid-template-columns:230px minmax(340px,1fr) minmax(360px,34%);min-height:calc(100vh - 54px)}aside,article,section{padding:26px 22px;min-width:0}aside{border-right:1px solid #dce4e6}section{background:#f5f8f8;padding:26px 3vw}article{border-left:1px solid #dce4e6;overflow-wrap:anywhere}h1,h2,h3,p{margin:0 0 15px}h1{font-size:clamp(23px,2.1vw,34px);letter-spacing:-.8px;line-height:1.18}h2{font-size:22px;line-height:1.23}h3,small{font:bold 11px/1.5 system-ui;letter-spacing:1.4px;text-transform:uppercase;color:#516674;display:block}small{margin-bottom:8px}h3{margin:22px 0 8px}aside h3:first-child{margin-top:0}a{color:#00665f;text-underline-offset:3px}button,input{font:inherit;color:inherit;padding:9px 10px;border:1px solid transparent;border-radius:7px;background:transparent;cursor:pointer;text-align:left}button:hover{background:#e3f2ee}button[aria-pressed=true]{color:#006352;background:#d6f2e9;font-weight:650}aside button,input{display:block;width:100%;font-size:14px}input{border-color:#cad6d9;cursor:text;margin-bottom:8px}#graph{margin:22px auto 0;max-width:540px}.node{background:white;width:100%;border:1px solid #cbd7da;display:flex;align-items:center;gap:14px;padding:12px 16px;box-shadow:0 2px 4px #182d3510}.node[aria-pressed=true]{border:2px solid #007564;background:#f6fffc;padding:11px 15px}.node b{display:block}.node span{font-size:13px;color:#415963;display:block;font-weight:400}.node i{font:600 13px monospace;background:#e9eff1;padding:7px;border-radius:6px}.node[aria-pressed=true] i{background:#006b5d;color:white}.edge{display:block;font-size:13px;color:#006859;margin:2px auto;padding:4px 12px}.edge:before{content:"↓  ";font-size:16px}.off{border-style:dashed;color:#607280;background:transparent}.outcome{background:#123e43;color:white;border-radius:9px;padding:16px;margin:15px 0}.outcome small{color:#a1e6d5}.outcome strong{font-size:17px}.muted{font-size:13px;color:#526774}code{font:13px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;display:block;background:#eef3f4;padding:12px;border-radius:6px;margin:10px 0}#details a{font-size:14px}nav{gap:4px;flex-wrap:wrap;border-bottom:1px solid #dce4e6;padding-bottom:10px;margin-bottom:16px}nav button{font-size:13px;padding:6px 8px}.warning{background:#fff1cf;color:#784207;padding:10px}#searchResults button{font-size:13px}#searchResults{max-height:220px;overflow:auto}button:focus-visible,a:focus-visible{outline:3px solid #cb7500}
+@media(max-width:960px){main{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;padding:14px 20px}aside button{width:auto;display:inline-block}aside h3{margin-top:8px}input{max-width:300px}section,article{padding:20px}}
+@media(max-width:680px){main{display:block}header{font-size:13px}header span{display:none}.node{scroll-margin-top:10px}}
+</style></head><body>
+<header><b>CORE</b><span> / Component explorer</span><a href="README.md">Text guide ↗</a></header>
+<main><aside><h3>Workflows</h3><div id="flows"></div><h3>Compare cases</h3><div id="cases"></div>
+<h3>Find a component</h3><input type="search" id="search" placeholder="Name or source file" aria-label="Search components"><div id="searchResults"></div>
+<p class="muted">Select a box to inspect a responsibility. Select an arrow to see what passes between the two parts.</p>
+<a href="design.json" id="model">Design data ↗</a></aside>
+<section><small id="kind"></small><h1 id="question"></h1><p id="why"></p><div id="graph"></div></section>
+<article id="inspector"><small id="position"></small><h2 id="name"></h2><nav id="tabs"></nav><div id="details"></div>
+<h3>Scenario</h3><div id="trigger"></div><div class="outcome" aria-live="polite"><small>Expected outcome</small><strong id="result"></strong></div>
+<p class="muted" id="limit"></p></article></main>
+<script>
+const data=__CORE_DATA__
+const el=id=>document.getElementById(id)
+function add(parent,tag,text,cls=''){
+ const n=document.createElement(tag);n.textContent=text;n.className=cls;parent.append(n);return n
+}
+function button(parent,text,on,action,cls){
+ const b=add(parent,'button',text,cls);b.setAttribute('aria-pressed',on);b.onclick=action;return b
+}
+let f=0,c=0,s=0,edge=false,tab=0
+const tabs=['Overview','Logic','Data','Behavior','Code']
+function select(i,j,k,isEdge=false,view=0,inspect=false){
+ f=i;c=j;s=k;edge=isEdge;tab=view
+ const hash=[f,c,s,+edge,tab].join('-')
+ if(location.hash.slice(1)!==hash) location.hash=hash
+ draw()
+ if(inspect && innerWidth<=680) el('inspector').scrollIntoView()
+}
+function restore(){
+ const [i,j,k,e,t]=location.hash.slice(1).split('-').map(Number)
+ if(data.flows[i]?.cases[j] && data.flows[i].steps[k] && tabs[t] && (!e||data.flows[i].steps[k+1])){
+ f=i;c=j;s=k;edge=!!e;tab=t
+ }else{f=c=s=tab=0;edge=false}
+ draw()
+}
+function draw(){
+ const flow=data.flows[f],scenario=flow.cases[c],step=flow.steps[s]
+ const focus=document.activeElement
+ const key=focus.parentElement?.id,index=key?[...focus.parentElement.children].indexOf(focus):-1
+ for(const id of ['flows','cases','graph','tabs','details']) el(id).replaceChildren()
+ data.flows.forEach((x,i)=>button(el('flows'),x.name,i===f,()=>select(i,0,0)))
+ flow.cases.forEach((x,i)=>button(el('cases'),x.name,c===i,()=>select(f,i,s,edge,tab)))
+ el('kind').textContent=data.title+' / Source walkthrough'
+ el('question').textContent=flow.question;el('why').textContent=flow.why
+ flow.steps.forEach((x,i)=>{
+   const b=button(el('graph'),'',i===s&&!edge,()=>select(f,c,i,false,0,true),'node'+(i>=scenario.trace.length?' off':''))
+   add(b,'i',String(i+1).padStart(2,'0'))
+   const text=add(b,'div','');add(text,'b',x.name);add(text,'span',scenario.trace[i]||'Outside this scenario')
+   if(i+1<flow.steps.length) button(el('graph'),x.transfer,i===s&&edge,()=>select(f,c,i,true,0,true),'edge')
+ })
+ el('position').textContent=edge?'Connection':'Component '+(s+1)+' of '+flow.steps.length
+ el('name').textContent=edge?step.name+' → '+flow.steps[s+1].name:step.name
+ const d=el('details')
+ function field(title,value){add(d,'h3',title);add(d,'p',value)}
+ function source(file){
+   if(!file)return; const a=add(d,'a',file);a.href='../'+file.split('/').map(encodeURIComponent).join('/');a.target='_blank';a.rel='noopener'
+ }
+ if(step.alert) add(d,'p',step.alert,'warning')
+ if(edge){
+   field('What crosses',step.transfer);field('How it travels',step.via)
+   field('In this case',scenario.trace[s+1]||'This step is outside the selected trace.')
+   field('Receiver rule',flow.steps[s+1].rule)
+ }else{
+   tabs.forEach((n,i)=>button(el('tabs'),n,i===tab,()=>select(f,c,s,false,i)))
+   if(tab===0){field('Responsibility',step.job);field('Deciding rule',step.rule)}
+   if(tab===1){field('This step',scenario.trace[s]||'Outside this scenario');field('Why',step.rule);field('Then',scenario.trace[s+1]||scenario.result)}
+   if(tab===2){field('Input',s?flow.steps[s-1].via:scenario.trigger);field(step.transfer,step.via)}
+   if(tab===3)flow.cases.forEach(x=>field(x.name,(x.trace[s]||'Outside the trace.')+' '+x.result))
+ }
+ if(edge||tab===0||tab===4){
+   add(d,'h3','Source'+(step.line?' · line '+step.line:''));source(step.source)
+   if(step.anchor)add(d,'code',step.anchor)
+   if(step.check){add(d,'h3','Check to inspect');source(step.check)}
+ }
+ el('trigger').textContent=scenario.trigger;el('result').textContent=scenario.result;el('limit').textContent=flow.limit
+ if(key&&['flows','cases','graph','tabs'].includes(key))el(key).children[index]?.focus({preventScroll:true})
+}
+el('search').oninput=()=>{
+ const q=el('search').value.trim().toLowerCase(),out=el('searchResults')
+ out.replaceChildren()
+ if(!q)return
+ data.flows.forEach((x,i)=>x.steps.forEach((y,j)=>{
+   if((y.name+' '+y.source+' '+y.anchor).toLowerCase().includes(q)) button(out,y.name,false,()=>select(i,0,j,false,0,true))
+ }))
+ if(!out.children.length)add(out,'p','No matches')
+}
+window.onhashchange=restore
+restore()
+</script></body></html>

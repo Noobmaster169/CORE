@@ -1,0 +1,143 @@
+# How CORE helps you understand a project
+
+A program bought ten units and prepared to sell fourteen. An agent says it
+fixed the bug. Tomorrow, two genuine purchases of four units each arrive.
+Will the fix accidentally discard one? To judge the fix, you need to know
+what counts as the same purchase, where the program remembers it and how to
+check the result after the conversation is gone.
+
+**CORE helps you recover those decisions when you delegate software work.**
+Its full name is Component-Oriented Reasoning and Engineering. A component
+is a part with a specific job, such as recognizing a purchase or recording a
+sale. Following the work from one part to the next reveals who decides the
+outcome and who depends on it.
+
+This repository is both the home of the tool and its first subject of study.
+The purchase story comes from an isolated simulation built to test whether
+an explanation lets a reader predict a new case. No live trading is involved.
+
+## How the pieces fit together
+
+| Question | Responsibility and starting point |
+|---|---|
+| Who investigates? | A coding agent follows the [skill](../../skills/core/SKILL.md), a set of written instructions for analysis, explanation, design, implementation and review. The developer judges the explanation and directs decisions. |
+| What can the computer find? | The [launcher](../../core) starts [the local command program](../../src/core.mjs) using Node.js. It finds files and checks notes. The [report builder](../../src/analysis.mjs) groups files and looks for imports, references from one source file to another. |
+| What survives the session? | The [generated guide](../README.md) points to editable explanations in `.core/notes/`. Each reviewed topic has a matching record of file versions in `.core/reviews/`. |
+| How do we check the work? | [Product tests](../../tests/cli.test.mjs) exercise the commands in temporary projects. [The simulation](../../fixtures/grid-replay/SPEC.md) exercises a separate example. [Case records](../../evaluation/case-study/001/README.md) distinguish feedback from the agent's interpretation and software results. |
+
+## Follow a question from the guide to the deciding rule
+
+From this folder, run `./core analyze`. The command's `discover` function
+asks Git for the project files. In a folder without history it temporarily
+creates Git metadata outside the project so ignore rules still apply.
+The `report` function combines the inventory with saved topic summaries
+to generate [the guide](../README.md). File roles are guesses. Import
+matches can miss a connection entirely when two parts share stored data.
+
+Try `./core context replay` to see the [saved explanation](replay.md) and
+the state of its evidence. Here is how to verify it in the example.
+
+1. **Recognize a purchase.** A *fill* is one completed part of an order.
+   The [test worker](../../fixtures/grid-replay/tests/worker.ts) delivers
+   four units and then six. [decode](../../fixtures/grid-replay/src/listener.ts)
+   checks the input before writing. [processor](../../fixtures/grid-replay/src/fill-processor.ts)
+   combines venue, account, market, order and execution, the identifier for
+   that particular fill. Using the order alone would discard the second part.
+   This identity rule is [assumption D1](../../fixtures/grid-replay/SPEC.md)
+   for one simulated strategy.
+2. **Remember the plan.** Each fill calls for a sale of the same quantity
+   one price level higher. The comparison version remembers fills in memory
+   and saves plans on disk. Restarting loses the memory, so repeating the
+   first four raises the planned total to fourteen. In the corrected version,
+   [record](../../fixtures/grid-replay/src/store.ts) writes the identity and
+   plan together. SQLite, a local database, requires that identity to be
+   unique. An identical replay leaves ten planned. Changing the amount under
+   the same identity raises an error. Two distinct four-unit fills count as
+   eight, as the [fill tests](../../fixtures/grid-replay/tests/fill.test.ts) show.
+3. **Check what actually happened.** The [recovery test](../../fixtures/grid-replay/tests/recovery.test.ts)
+   explicitly calls [sendNext](../../fixtures/grid-replay/src/executor.ts).
+   It reads the oldest pending plan from the database, marks it unknown,
+   sends it to a [simulated recipient](../../fixtures/grid-replay/src/fake-venue.ts)
+   and marks it accepted only after a reply. Stopping before submission and
+   losing a reply after acceptance both leave the local state unknown.
+   Skipping unknown rows avoids sending twice but may leave a sale unfinished.
+   The recipient's separate record distinguishes the two outcomes in the test.
+
+## Keep the explanation useful after a change
+
+An earlier analysis was lost in chat. Separating the generated guide from
+editable notes lets anyone rebuild navigation without losing reasoning.
+The command checks the guide against a value stored in its header and
+refuses to overwrite manual edits. Make corrections in the relevant note.
+
+1. Run `./core status` for all topics or `./core diff` to focus on changes.
+   In [the command program](../../src/core.mjs), `inspect` computes a
+   fingerprint, a value derived from the full contents of the note and
+   separately of each file under Evidence. It compares these with the last
+   saved review. A new topic starts unreviewed. Missing evidence makes it
+   incomplete.
+2. If the database file changes, the replay note becomes stale. Changing
+   only the installer leaves that note unchanged. Whole-file comparison
+   works across languages, but even a comment can trigger a warning and
+   an uncited dependency can change silently. [Case 002](../../evaluation/case-study/002.md)
+   explains the choice. See [freshness](freshness.md) for the limits.
+3. Follow the [review procedure](../../src/workflow.md). Inspect the changed
+   rule and its callers, correct the note and its evidence, then run
+   `./core validate` and preview `./core review overview` for this topic.
+   Once checked, `./core review overview --apply` records the versions.
+   Run `./core analyze` again to refresh the guide. An unchanged label
+   establishes only a file match. Approval and test results are separate.
+
+For another project, see the [quickstart](../../QUICKSTART.md) and
+[setup decision](setup.md). Setup previews its plan before `--apply`
+copies the program and guides and appends instructions to the project's
+existing rules. Conflicting files block installation so local edits survive.
+Use `./core` directly in this source folder.
+
+## What the evidence establishes
+
+[Case 001](../../evaluation/case-study/001/README.md) records the owner's
+correction after a report of passing checks left the example's purpose
+unclear. The agent now has instructions to explain the consequence first.
+Whether a future agent follows them is an open question.
+
+During this review, `node --test tests/cli.test.mjs` and `npm run check`
+passed. The [restart test](../../fixtures/grid-replay/tests/restart.test.ts)
+reproduced fourteen versus ten planned units across separate processes.
+The [experiment record](../../evaluation/protocol.md) describes the scope.
+These checks establish neither real exchange behavior nor improvements in
+developer understanding, time or token use. A next check is to observe a
+fresh session explaining the equal-size case and record the developer's
+assessment separately.
+
+Read [the development plan](../../DEVELOPMENT.md) and [engineering guide](../../docs/CORE-Engineering-Guide.md)
+for proposed work such as more precise import tracing and design editing.
+The current preview includes a [local component explorer](../explorer.html).
+It renders editable workflow records in [design.json](../design.json). Their
+steps are source-based interpretations. Import guesses alone do not tell us
+how a service behaves. Each example is a prediction to check against tests.
+
+## Evidence
+- `src/explorer.html.template` interactive workflow, component and connection views
+- `tests/interactions.test.mjs` navigation and contrasting cases
+- `core` launches the source command
+- `src/core.mjs` init, discover, inspect, records and run
+- `src/analysis.mjs` report and import matching
+- `src/workflow.md` authoring and review procedure
+- `skills/core/SKILL.md` agent responsibilities
+- `tests/cli.test.mjs` setup, regeneration and comparison checks
+- `evaluation/case-study/001/README.md` owner feedback and interpretation
+- `evaluation/case-study/002.md` whole-file comparison decision
+- `evaluation/protocol.md` scope of the experiment
+- `DEVELOPMENT.md` delivery plan
+- `docs/CORE-Engineering-Guide.md` intended product and proposed work
+- `fixtures/grid-replay/SPEC.md` simulation assumptions
+- `fixtures/grid-replay/tests/worker.ts` input producer
+- `fixtures/grid-replay/src/listener.ts` validation
+- `fixtures/grid-replay/src/fill-processor.ts` identity and comparison mode
+- `fixtures/grid-replay/src/store.ts` uniqueness and conflict handling
+- `fixtures/grid-replay/src/executor.ts` pending plan reader
+- `fixtures/grid-replay/src/fake-venue.ts` simulated recipient ledger
+- `fixtures/grid-replay/tests/fill.test.ts` equal quantities and conflicts
+- `fixtures/grid-replay/tests/restart.test.ts` separate producer processes
+- `fixtures/grid-replay/tests/recovery.test.ts` uncertain delivery

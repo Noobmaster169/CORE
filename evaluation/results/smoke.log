@@ -1,0 +1,47 @@
+
+added 3 packages in 567ms
+
+> check
+> tsc --noEmit && npm test
+
+
+> test
+> node --test --test-isolation=none fixtures/grid-replay/tests/*.test.ts
+
+✔ control distinguishes replays from equal-size fills (51.237835ms)
+✔ durable distinguishes replays from equal-size fills (40.202353ms)
+✔ reject bad inputs and surface changed payloads (47.517254ms)
+✔ pending work survives closing producer connection (101.465412ms)
+✔ loseReply (72.275414ms)
+✔ stopBeforeSend (58.490617ms)
+(node:59) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ control replay after process exit (255.350863ms)
+ℹ rows, units = 3,14
+(node:80) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ durable replay after process exit (215.846437ms)
+ℹ rows, units = 2,10
+(node:94) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ two concurrent producers (128.017242ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1037.054313
+ℹ rows, units = 3,14
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+    code: 'ERR_ASSERTION',
+Restart assertion detected removal of durable identity.
