@@ -74,9 +74,10 @@ design:
   children: [app]
   diagram:
     question: What files can the reader see?
+    direction: LR
     nodes:
-      folder: {at: [0, 0], label: Project, kind: file}
-      app: {at: [1, 0]}
+      folder: {label: Project, kind: file}
+      app: {kind: read}
     edges:
     - [folder, app, eligible files]
 ---
@@ -89,13 +90,20 @@ id: app
 parent: example
 kind: container
 contract: {provides: [Read a project]}
+design:
+  diagram:
+    question: Which input reaches the reader?
+    inputs: {folder: read}
+    nodes:
+      read: {kind: read, label: Read the files}
+    edges: []
 ---
 # Project reader
 MODEL
 node "$skill/scripts/core.mjs" validate >/dev/null
 node "$skill/scripts/core.mjs" view
 grep -q 'href="#node-app"' .core/index.html
-grep -q 'eligible files' .core/index.html
+test "$(grep -o 'eligible files' .core/index.html | wc -l)" -eq 2
 test ! -e .core/README.md
 node .core/core.mjs context app | grep -F 'Sample service / Project reader'
 cp "$temp/bundle.tar.gz" "$archive"

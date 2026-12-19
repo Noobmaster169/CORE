@@ -1,14 +1,12 @@
 # CORE
 
-**[Open the system diagram](.core/index.html)** in a browser. Select any dark
-box to see how that part works. The names above the drawing take you back.
+**[Open the system diagram](.core/index.html)**. Follow **Diagram builder →
+Publication** and choose **Manual edit**. The highlighted path shows why an
+edited page can survive a rebuild. Choose **Changed contract** to compare.
 
-Why can the old diagram still open after a failed rebuild? Follow
-**Diagram builder → Publication**. The decision has two outcomes. You can
-see which files are checked and what survives a manual edit.
+Type **`$core`** in Codex to trace the current project and open its diagram.
+Select a box marked ↗ to follow the same data inside that component.
+Use the names above the diagram to go back. [Get the skill](QUICKSTART.md).
 
-To build or refresh the diagram for the open project, type **`$core`** in
-Codex. The skill traces the current code, updates the component descriptions,
-runs the builder and returns the link. [Get the skill](QUICKSTART.md).
-
-[Development](DEVELOPMENT.md)
+In this source checkout, `./core open` rebuilds from saved descriptions
+and asks your browser to open the result. [Development](DEVELOPMENT.md)

@@ -41,22 +41,20 @@ export function focusText({target,ancestors,dependencies,consumers,constraints})
 // Draw only declared links in that case. Never invent a call from file order.
 function ownership(n) {
   const items=n.children.length?n.children:n.depends_on
-  const center={at:[0,0],label:n.title}
-  const nodes=Object.assign(Object.create(null),{'@part':center})
+  const nodes=Object.assign(Object.create(null),{'@part':{label:n.title}})
   const edges=[]
-  items.forEach((id,i)=>{
-    nodes[id]={at:[1,i]}
+  items.forEach(id=>{
+    nodes[id]={}
     edges.push(['@part',id,n.children.length?'owns':'requires'])
   })
   if (!items.length) {
     const c=n.contract
     if (c.inputs) {
-      nodes['@input']={at:[0,0],label:phrase(c.inputs),kind:'file'}
-      center.at=[1,0]
+      nodes['@input']={label:phrase(c.inputs),kind:'file'}
       edges.push(['@input','@part','input'])
     }
     if (c.outputs||c.provides) {
-      nodes['@output']={at:[center.at[0]+1,0],label:phrase(c.outputs||c.provides),kind:'file'}
+      nodes['@output']={label:phrase(c.outputs||c.provides),kind:'file'}
       edges.push(['@part','@output','produces'])
     }
   }

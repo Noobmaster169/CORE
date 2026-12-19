@@ -24,7 +24,9 @@ No project setup, second prompt or restart is needed to draw the diagram.
    discovery.
 3. Find existing Spec Growth Engine (SGE) contracts and preserve identities,
    constraints and user edits. If absent, author the contracts yourself.
-   Give every component its own connected diagram down to the deciding rule.
+   Trace data through reads, decisions, calculations, storage and display.
+   Match each child to the parent's incoming and outgoing transfers. Show
+   test cases as selectable scenarios outside the operational path.
    The diagram is the entire saved experience. Keep reports and source lists
    off the page. Leave application code, AGENTS.md and local skill settings
    alone. Never run `init` for this workflow.
@@ -49,9 +51,12 @@ root as the working directory. In CORE development use `./core` in place of
 
 ```sh
 node "$builder" validate
-node "$builder" view
+node "$builder" view --open
 ```
 
+Use plain `view` for intermediate builds or if the user asks to skip opening.
+Request a browser only for the final build. If the desktop is unavailable,
+give the local file link. A launcher request cannot prove the tab opened.
 Verify that the result is the new system diagram at `.core/index.html`.
 An empty model or an earlier notes page does not complete the request.
 

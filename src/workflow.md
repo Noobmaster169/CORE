@@ -36,12 +36,16 @@ subdirectory. Follow templates/contract.md in the skill.
 3. Write design.diagram at every level. Show the actual flow of data and
    control between children, people and stores. Name the payload or condition
    on each arrow. A response can travel against the dependency direction.
-   Draw consequential decisions with both outcomes. Include what persists
-   on failure. Keep the questions and labels clear to someone new.
-4. Run `validate` and `view`. Open .core/index.html. Follow a real request down
+   Bind child inputs and outputs to those exact parent arrows. Keep test
+   operations out of the drawing. Attach scenarios to the component that
+   decides the outcome, including the state left behind after a failure.
+   When refreshing an older grid drawing, remove positions and turn hints
+   after identifying the real flow. Preserve its verified behavior.
+4. Run `validate` and `view`. Inspect .core/index.html. Follow a real request down
    to the deciding rule and back up. Check labels, arrow direction, crossings
    and small screens. Fix the specifications and rebuild if anything is
-   unreadable. Give the reader a single link and the path to the decision.
+   unreadable. Use `view --open` for final delivery unless the reader wants
+   a file only. Give them the link and the path to the decision.
 
 ## During development
 
