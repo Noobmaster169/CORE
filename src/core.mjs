@@ -14,7 +14,7 @@ import {overviewPage} from './overview.mjs'
 import {readContracts} from './contracts.mjs'
 import {focus} from './graph.mjs'
 import {diagramText,focusText} from './system.mjs'
-import {publish} from './publish.mjs'
+import {publish,present} from './publish.mjs'
 
 const version = '0.0.8'
 const usage = `CORE ${version} · local repository guide
@@ -22,7 +22,8 @@ const usage = `CORE ${version} · local repository guide
   core install-skill [--dry-run]    Make $core available across your Codex projects
   core init [--dry-run | --apply] [--no-native]   Preview setup or install in this directory
   core analyze [--dry-run]          Build the diagram or preview its structure
-  core view                         Build the system diagram and print its browser URL
+  core view [--open]                Build the diagram and optionally open it in your browser
+  core open                         Shortcut for view --open
   core map [keyword]                Project file inventory, likely starting points
   core status                       Check the system structure or list older topics
   core context <id>                 Inspect a component, its parents and dependencies
@@ -381,6 +382,9 @@ async function run() {
   if (i>=0 && !args[i+1]) fail('Missing --root directory')
   root=fs.realpathSync(i<0?'.':args.splice(i,2)[1])
   command = args.shift() ?? 'start'
+  const open=take('--open') || command==='open'
+  if (command==='open') command='view'
+  if (open && command!=='view') fail('Use --open with view.')
   if (['help', '--help', '-h'].includes(command)) return output({usage}, usage)
   if (command==='--version') return output({version},version)
   if (command==='install-skill') {
@@ -404,7 +408,7 @@ async function run() {
     if (graph) {
       if (command==='view'||command==='analyze') {
         if (path.parse(root).root===root) fail('Choose a project folder')
-        return publish(graph,{generated,local,output,dry})
+        return publish(graph,{generated,local,output,dry,open})
       }
       if (command==='context'||command==='show') {
         const detail=focus(graph,args[0]??graph.root,fail)
@@ -438,7 +442,7 @@ async function run() {
       outputs.push(generated(explorer,html))
     }
     for (const save of outputs) save()
-    if (command==='view') return output({file,page,explorer,url,written:true,...result},'Open in a browser: '+url)
+    if (command==='view') return present({file,page,explorer,url,written:true,...result},'Open in a browser: '+url,output,open,local)
     return output({file,page,explorer,url,written:!dry,...result},dry?result.markdown:
       'Text guide: '+local(file)+'\n'+(url?'Open in a browser: '+url:result.next))
   }

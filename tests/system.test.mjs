@@ -38,3 +38,49 @@ test('scan preserves a corrected note, reports a changed source and protects an 
   assert.ok(read(guide).endsWith('My correction'))
   assert.equal(read(note),correction)
 })
+
+test('desktop launchers receive one argument, including paths with spaces and punctuation',async()=>{
+  const {launchPage}=await import('../src/publish.mjs')
+  const file='/tmp/a b & c/#demo/index.html'
+  const calls=[]
+  const run=async (command,args)=>{
+    calls.push([command,args])
+    if (command==='wslview') throw Error('missing')
+    return {stdout:'C:\\demo folder\\index.html\n'}
+  }
+  await launchPage(file,'linux',false,run)
+  await launchPage(file,'darwin',false,run)
+  await launchPage(file,'linux',true,run)
+  await launchPage(file,'win32',false,run)
+  assert.deepEqual(calls,[
+    ['xdg-open',['file:///tmp/a%20b%20&%20c/%23demo/index.html']],['open',[file]],
+    ['wslview',[file]],['wslpath',['-w',file]],['explorer.exe',['C:\\demo folder\\index.html']],['explorer.exe',[file]]
+  ])
+})
+
+test('open launches only after successful publication and preserves the URL without a browser',async t=>{
+  const cwd=fs.mkdtempSync(join(tmpdir(),'core open '))
+  t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}))
+  const file=name=>join(cwd,name)
+  const env={...process.env,PATH:cwd}
+  fs.symlinkSync((await promisify(execFile)('which',['git'])).stdout.trim(),file('git'))
+  for (const name of ['wslview','xdg-open','open','explorer.exe']) {
+    fs.writeFileSync(file(name),'#!/bin/sh\ntest -s .core/index.html || exit 1\necho "$1" >> attempts\nexit "${STUB_STATUS:-0}"\n',{mode:0o755})
+  }
+  const run=async(...args)=>JSON.parse((await promisify(execFile)(process.execPath,[program,...args,'--json'],{cwd,env})).stdout).data
+  const spec='---\nid: service\nkind: system\nparent: null\ncontract: {purpose: Demo}\n---\n# Demo'
+  fs.writeFileSync(file('SPEC.md'),spec)
+  await run('view')
+  assert(!fs.existsSync(file('attempts')))
+  assert.equal((await run('open')).openRequested,true)
+  const log=()=>fs.readFileSync(file('attempts'),'utf8')
+  const original=log()
+  fs.writeFileSync(file('SPEC.md'),spec.replace('kind: system','kind: invalid'))
+  await assert.rejects(run('view','--open'),{code:2})
+  assert.equal(log(),original)
+  fs.writeFileSync(file('SPEC.md'),spec)
+  env.STUB_STATUS='1'
+  const fallback=await run('view','--open')
+  assert.equal(fallback.openRequested,false)
+  assert.match(fallback.url,/index.html$/)
+})
