@@ -10,6 +10,7 @@ contract:
   outputs: A terminal answer, a setup preview or a request to publish the diagram.
   state: install-skill places the builder and instructions in the personal Codex skills directory. Project installation is optional. Ordinary reads leave the project alone.
   error_behavior:
+  - A different personal skill is preserved. With --upgrade an existing CORE installation moves to a backup before replacement.
   - If the project inventory is unavailable, discovery stops. Help still works because it is handled first.
   acceptance_criteria:
   - A personal installation can generate a diagram without installing any runtime or instructions in the target project.

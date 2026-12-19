@@ -19,7 +19,7 @@ import {publish,present} from './publish.mjs'
 const version = '0.0.8'
 const usage = `CORE ${version} · local repository guide
   core                              Show the system and its component tree
-  core install-skill [--dry-run]    Make $core available across your Codex projects
+  core install-skill [--upgrade] [--dry-run]   Install $core or back up and replace an older copy
   core init [--dry-run | --apply] [--no-native]   Preview setup or install in this directory
   core analyze [--dry-run]          Build the diagram or preview its structure
   core view [--open]                Build the diagram and optionally open it in your browser
@@ -102,21 +102,28 @@ function distribution(runtime,guide) {
   return files
 }
 
-// Personal installation is independent of the open repository. Publish a
-// complete skill at once, and never merge into a different or edited skill.
-function installSkill() {
+// Backups live outside skills/ so Codex never discovers two personal copies.
+function installSkill(upgrade) {
   const home=process.env.CODEX_HOME || path.join(homedir(),'.codex')
   if (!path.isAbsolute(home)) fail('CODEX_HOME must be an absolute path.')
   const directory=path.join(home,'skills'), dest=path.join(directory,'core')
   const files=distribution('scripts','.')
   const installed=stat(dest)
-  if (installed) {
-    const matches=installed.isDirectory() && [...files].every(([name,bytes])=>{
+  const matches=installed?.isDirectory() && [...files].every(([name,bytes])=>{
       const file=path.join(dest,name)
       return stat(file)?.isFile() && fs.readFileSync(file).equals(bytes)
-    })
-    if (!matches) fail('Preserving an existing skill at '+dest+'. Review it before installing CORE.',4)
-  } else if (!dry) {
+  })
+  let backup
+  if (installed && !matches) {
+    const guide=path.join(dest,'SKILL.md')
+    const known=installed.isDirectory() && stat(guide)?.isFile() &&
+      /^name: core\s*$/m.test(fs.readFileSync(guide,'utf8')) &&
+      stat(path.join(dest,'scripts'))?.isDirectory() && stat(path.join(dest,'scripts/core.mjs'))?.isFile()
+    if (!known || !upgrade) fail('Preserving an existing skill at '+dest+
+      (known?'. Use install-skill --upgrade to back it up and install this version.':'. Review it before installing CORE.'),4)
+    backup=path.join(home,'backups','core-'+randomUUID())
+  }
+  if (!matches && !dry) {
     fs.mkdirSync(directory,{recursive:true})
     const staging=fs.mkdtempSync(path.join(directory,'.core-'))
     try {
@@ -125,12 +132,24 @@ function installSkill() {
         fs.mkdirSync(path.dirname(file),{recursive:true})
         fs.writeFileSync(file,bytes,{flag:'wx'})
       }
-      fs.renameSync(staging,dest)
+      if (backup) {
+        fs.mkdirSync(path.dirname(backup),{recursive:true})
+        fs.renameSync(dest,backup)
+      }
+      try { fs.renameSync(staging,dest) }
+      catch (error) {
+        if (backup) {
+          try { fs.renameSync(backup,dest) }
+          catch { fail('Installation failed. Your previous skill is saved at '+backup,4) }
+        }
+        throw error
+      }
     } finally {fs.rmSync(staging,{recursive:true,force:true})}
   }
-  const status=installed?'Already installed':dry?'Would install':'Installed'
-  return output({path:dest,written:!installed&&!dry},status+' at '+dest+
-    (dry&&!installed?'':'\nOpen a fresh Codex session in any project and type $core.'))
+  const status=matches?'Already installed':dry?'Would install':'Installed'
+  return output({path:dest,written:!matches&&!dry,backup},status+' at '+dest+
+    (backup?'\n'+(dry?'Would back up the previous copy in '+path.dirname(backup):'Previous copy saved at '+backup):'')+
+    (dry?'':'\nOpen a fresh Codex session in any project and type $core.'))
 }
 
 function init() {
@@ -388,8 +407,9 @@ async function run() {
   if (['help', '--help', '-h'].includes(command)) return output({usage}, usage)
   if (command==='--version') return output({version},version)
   if (command==='install-skill') {
-    if (args.length || apply || noNative || i>=0) fail('Use core install-skill [--dry-run] for your Codex account.')
-    try { return installSkill() }
+    const upgrade=take('--upgrade')
+    if (args.length || apply || noNative || i>=0) fail('Use core install-skill [--upgrade] [--dry-run] for your Codex account.')
+    try { return installSkill(upgrade) }
     catch (error) {
       if (!['EROFS','EACCES','EPERM'].includes(error.code)) throw error
       fail('Cannot install in your personal skills directory. You can still ask Codex to use '+
