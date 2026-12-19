@@ -4,8 +4,8 @@ Start with [the project overview](README.md). These instructions cover the synth
 
 ## Test and package the preview
 
-The runtime includes an offline HTML template and JavaScript modules and a bundled YAML reader written for Node 24 so a target
-project needs no compilation, packages or TypeScript configuration.
+The Node 24 runtime includes the HTML renderer, YAML reader and graph
+layout code. A target project needs no compiler or package installation.
 Run these from the source root. Packaging uses Bash and GNU tar and sed.
 The optional host check uses Python 3 and the locally installed Codex CLI.
 
@@ -18,13 +18,19 @@ timeout 20 python tests/discovery.py
 
 The package script creates a clean distribution and installs it in an
 isolated Codex home and a temporary Git project. It checks both builders.
-The discovery test checks Codex's user and repository skill scopes with
-an isolated profile. Neither check changes your personal skills. It
-writes `releases/core-0.0.8.tar.gz` only after these checks succeed. The
+The package check writes `releases/core-0.0.8.tar.gz` once the unpacked
+builders pass. The separate discovery test checks Codex's user and repository
+skill scopes in an isolated profile. Neither check changes your personal skills. The
 command version in src/core.mjs determines the package name and directory.
 Use v0.0.8 for the Git tag. The previous 0.8.0 label was a numbering
 error. Keep generated archives out of Git and preserve earlier study
 evidence under its original names.
+
+Keep commits focused on a single behavior and its tests. Rebuild the
+tracked diagram when its contracts or renderer change. Run the checks
+on a clean checkout and compare the archive from that checkout with
+the release file before publishing. Tag the tested revision with the
+version printed by `./core --version`, prefixed by `v`.
 
 ## Run the simulated order system
 
@@ -102,4 +108,20 @@ add connected views to an SGE tree. Regenerate with `./core view` after
 changing a drawing. The product suite checks the saved page against its
 inputs. For a browser check, run `python tests/explorer.py` with Playwright
 and Chromium, or `bash evaluation/case-study/009/check-page.sh` with
-wkhtmltoimage for the diagram alone.
+wkhtmltoimage for the diagram alone. Run
+`bash evaluation/case-study/012/scenarios.sh` to exercise highlighting,
+observations, uncovered branches and the All paths reset in WebKit.
+
+## Offline layout library
+
+The builder uses Dagre to place boxes along directed edges. It tries
+other placements if arrows intersect. It emits plain SVG so opening a
+saved diagram requires no network or JavaScript. The [license notices](src/vendor/dagre.LICENSE)
+cover dagre-d3-es 7.0.14 and lodash-es 4.18.1. To reproduce the bundle
+in a scratch directory with those packages and esbuild 0.28.1 installed,
+run the following and compare the output with `src/vendor/dagre.mjs`.
+
+```sh
+echo 'export {Graph} from "dagre-d3-es/src/graphlib/index.js";export {layout} from "dagre-d3-es/src/dagre/layout.js"' |
+  ./node_modules/.bin/esbuild --bundle --minify --format=esm --target=node24 --platform=node --outfile=dagre.mjs
+```
