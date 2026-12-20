@@ -23,6 +23,11 @@ and their effects under evaluation/case-study. Separate developer feedback,
 agent interpretation and executed checks. Never infer understanding from silence
 or passing tests. Keep the project overview current when decisions change.
 
+After verifying each completed change, commit your own work in this repository.
+Keep unrelated edits and existing staged work out of the commit. Verify the
+commit with git log and report its short hash. If the checkout blocks the
+commit, say so explicitly. Push only when the developer asks.
+
 For the synthetic example see fixtures/grid-replay/SPEC.md and DEVELOPMENT.md.
 Keep it isolated from live systems. Preserve prior evidence and owner decisions.
 
