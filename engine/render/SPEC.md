@@ -13,16 +13,17 @@ contract:
   - Later project edits remain invisible until the page is rebuilt and reloaded.
   acceptance_criteria:
   - The diagram opens and changes levels without a server.
+  - Opening Trace the request keeps both inputs and Check the change outside its named frame.
 design:
-  approach: The renderer creates one embedded vector drawing per component. Local links select which drawing the browser shows.
-  verification: Disconnect from the network, choose a nested component and return to its parent.
+  approach: The renderer embeds one drawing per component. A named frame separates the component's operations from its neighbors. Each view scrolls independently.
+  verification: Open Trace the request, identify its three operations and collapse it. Return from Publication after selecting Manual edit in the parent.
   children:
   - engine.render.layout
   - engine.render.svg
   runtime: Inside the local command
   diagram:
-    question: How does each component open into its own view?
-    context: Every diagram lives in one file. A link selects its destination by component ID, so the browser needs no server.
+    question: How do I know what belongs to the box I opened?
+    context: Each drawing keeps the component's name and puts its own operations inside the frame. Grey boxes show its neighbors.
     direction: TB
     inputs:
       engine.graph: engine.render.layout
@@ -30,7 +31,7 @@ design:
       engine.publisher: embed
     nodes:
       engine.render.layout: {kind: read, detail: Choose the component flow}
-      engine.render.svg: {kind: transform, detail: Route and label the arrows}
+      engine.render.svg: {kind: transform, detail: Frame the local operations}
       embed: {kind: write, label: Assemble the page, detail: Embed diagrams and links}
     edges:
       - [engine.render.layout, engine.render.svg, 'Nodes, roles and transfers']

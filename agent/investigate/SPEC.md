@@ -18,7 +18,7 @@ design:
   verification: Compare a successful refresh with a blocked refresh after editing the saved page.
   diagram:
     question: Where does an input change the result?
-    context: Follow the running code from its entry point to the first decision that changes what another part sees.
+    context: This part finds who decides the result. Check the change compares it with the promised behavior.
     direction: TB
     inputs:
       request: entry

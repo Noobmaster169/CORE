@@ -35,6 +35,18 @@ with tempfile.TemporaryDirectory() as project, sync_playwright() as p:
         assert engine.locator('a[href="#node-engine.render"] .box').evaluate("el=>getComputedStyle(el).opacity")=='0.19'
         engine.locator('label',has_text='All paths').click()
         assert engine.locator('.result:visible').count()==0
+        engine.locator('label',has_text='Manual edit').click()
+        part=engine.locator('a[aria-label="Expand Publication"]')
+        part.scroll_into_view_if_needed()
+        position=engine.evaluate('s=>s.scrollTop')
+        part_y=part.bounding_box()['y']
+        part.click()
+        page.locator('section:visible .collapse').click()
+        assert engine.get_attribute('id')=='node-engine'
+        assert engine.evaluate('s=>s.scrollTop')==position
+        assert abs(part.bounding_box()['y']-part_y)<1
+        assert 'Keep their correction' in engine.locator('.result:visible').inner_text()
+        engine.locator('label',has_text='All paths').click()
         for section in page.locator('section').all():
             page.evaluate('(id)=>{location.hash=id}', section.get_attribute('id'))
             assert section.is_visible()
@@ -45,6 +57,7 @@ with tempfile.TemporaryDirectory() as project, sync_playwright() as p:
                 return r.left>=bounds.left && r.right<=bounds.right && r.top>=bounds.top && r.bottom<=bounds.bottom
               })
             })"""), section.get_attribute('id')
+        page.evaluate("location.hash='node-core'")
     subprocess.run(['node','tests/walkthroughs.mjs',project],check=True)
     page.goto(Path(project,'.core/explorer.html').as_uri())
     page.set_default_timeout(2000)

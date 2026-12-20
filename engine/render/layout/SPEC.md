@@ -8,14 +8,14 @@ contract:
   - An ownership diagram, linked components and an alternative text tree.
   inputs: The root, the parent of each part and the declared diagrams.
   outputs: A set of connected drawings and a text tree.
-  state: The page contains the entire map. The browser remembers the current selection.
+  state: Each component keeps its own scroll position, size setting and selected scenario while the page stays open.
   error_behavior:
   - An omitted relationship cannot appear automatically. A handoff has to be described by the agent.
   acceptance_criteria:
   - Each component is reachable through its owner.
 design:
   approach: Choose the local diagram or use only known relationships. Include the parent path to navigate back.
-  verification: Compare the diagram with the text tree and open a child from each branch.
+  verification: Select a scenario, scroll to Publication and expand it. Collapse it and check the parent position and selected scenario.
   diagram:
     question: Which connections can the page show?
     context: The page uses the flow described in the contract. If a flow is missing, it can only show the declared relationships.

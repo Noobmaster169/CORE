@@ -117,9 +117,10 @@ ${cases(diagram,'case'+i,styles,lookup)}
 <title>${escape(root.title)}</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fbfcfe;color:#162b3e;font-family:system-ui,Arial,sans-serif}
-section{display:none;padding:22px 3vw 28px;text-align:center}
+section{display:none;position:relative;padding:20px 3vw 24px;text-align:center;height:100vh;height:100dvh;overflow:auto;scrollbar-gutter:stable both-edges}
 section:last-of-type nav{display:none}section:last-of-type,section:target{display:block}section:target~section:last-of-type{display:none}
-nav{font-size:14px}nav a{color:#076658;text-underline-offset:4px}nav span{color:#899b9d;margin:0 7px}
+nav{font-size:14px;position:sticky;top:0;z-index:1;background:#fbfcfe;padding:9px 0;margin:-9px 0}
+nav a{color:#076658;text-underline-offset:4px}nav span{color:#899b9d;margin:0 7px}
 h1{margin:10px 0;font-size:29px;font-size:clamp(22px,2.2vw,32px);line-height:1.2;letter-spacing:-.03em}
 p{margin:0 auto 12px;max-width:82ch;font-size:16px;line-height:1.45;color:#46596b}
 input{position:absolute;opacity:0;width:1px;height:1px}
@@ -131,6 +132,11 @@ input:focus-visible+label,label:hover{outline:2px solid #2a9d8f;outline-offset:2
 .canvas{clear:both;overflow:auto;margin:12px auto 0;border-top:1px solid #dce5ee;padding-top:10px}
 .canvas svg{display:block;margin:auto}
 .fit+label span+span{display:none}
+@media(min-width:820px){
+  nav{padding-inline:125px}
+  .fit+label{position:absolute;right:3vw;top:10px;z-index:2}
+  section:last-of-type h1{padding-inline:120px}
+}
 @media(min-width:1001px){.fit:checked~.canvas svg{width:100%;height:auto;max-height:calc(100vh - 235px)}}
 @media(max-width:1000px){
   .fit+label span:first-child{display:none}.fit+label span+span{display:inline}
@@ -138,18 +144,30 @@ input:focus-visible+label,label:hover{outline:2px solid #2a9d8f;outline-offset:2
 }
 text{text-anchor:middle;font-family:Arial,sans-serif;fill:#172e42;stroke:none}
 .title{font-size:17px;font-weight:700}.detail{font-size:14px;fill:#42596c}
-.box{color:#465570;fill:white;stroke:#8294a9;stroke-width:1.4}
+.box,[data-tone=action]{color:#465570;fill:white;stroke:#8294a9;stroke-width:1.4}
 .role{font-size:11px;font-weight:700;letter-spacing:1.2px;fill:currentColor}
 .symbol,.more{stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.actor{color:#425572;fill:#edf2fa;stroke:#889db8}
-.read{color:#215dae;fill:#edf6ff;stroke:#77a2da}
-.file,.store{color:#0a7166;fill:#e3f6f0;stroke:#53a796}
-.write{color:#6951aa;fill:#f4f0ff;stroke:#9c84db}
-.transform,.part{color:#185e85;fill:#e8f5fc;stroke:#5098bb}
-.display{color:#166835;fill:#e8f7e9;stroke:#69ac7c}
-.decision{color:#995510;fill:#fff4d8;stroke:#d49c39}
-.stop{color:#a73925;fill:#fff0ed;stroke:#ce735e}
+.actor,[data-tone=actor]{color:#425572;fill:#edf2fa;stroke:#889db8}
+.read,[data-tone=read]{color:#215dae;fill:#edf6ff;stroke:#77a2da}
+.file,.store,[data-tone=store],[data-tone=file]{color:#0a7166;fill:#e3f6f0;stroke:#53a796}
+.write,[data-tone=write]{color:#6951aa;fill:#f4f0ff;stroke:#9c84db}
+.transform,.part,[data-tone=part],[data-tone=transform]{color:#185e85;fill:#e8f5fc;stroke:#5098bb}
+.display,[data-tone=display]{color:#166835;fill:#e8f7e9;stroke:#69ac7c}
+.decision,[data-tone=decision]{color:#995510;fill:#fff4d8;stroke:#d49c39}
+.stop,[data-tone=stop]{color:#a73925;fill:#fff0ed;stroke:#ce735e}
 .linked .outline{stroke:currentColor;stroke-width:2.3}.linked .title{fill:currentColor}
+.peer{color:#486176;fill:#f2f5f8;stroke:#a3b3bf}
+.peer .title{fill:#334d62}
+.peer.linked .outline{stroke-width:1.7}
+.frame{stroke:currentColor;stroke-width:2;fill-opacity:.5}
+.collapse rect{fill:currentColor;stroke:none}
+.collapse path{stroke:white;stroke-width:2.4;stroke-linecap:round}
+.collapse text{fill:white;stroke:none;font-size:17px;font-weight:bold}
+.collapse:hover rect,.collapse:focus rect{fill:#102c40}
+@media(prefers-reduced-motion:no-preference){
+  section:target .frame{animation:open .22s ease-out}
+  @keyframes open{from{fill-opacity:1;stroke-width:4}}
+}
 svg a{cursor:pointer}svg a:hover .outline,svg a:focus .outline{stroke:#0b2534;stroke-width:3.5}
 .edge path{fill:none;stroke:#597386;stroke-width:2}
 .tag rect{fill:#fbfcfe}.caption{font-size:14px;fill:#354d62}

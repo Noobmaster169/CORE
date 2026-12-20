@@ -96,6 +96,10 @@ status: implemented
 An automatic refresh must preserve manual corrections.
 ~~~
 
+In the writer view the frame encloses check, save and refuse. The builder
+keeps draft, page and conflict outside. Duplicating a neighboring box
+under a new local name would incorrectly put it inside the writer.
+
 Each path follows real arrows in order. Use observed only for a concrete
 result you checked. Remove stale observations when behavior changes. Omit
 it when unverified. A coverage warning means no authored scenario follows

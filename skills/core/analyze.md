@@ -19,6 +19,9 @@ on success and what survives rejection. Use inputs and outputs in the
 [contract template](templates/contract.md) to inherit each exchange.
 A component's context sentence should explain what it contributes to this
 particular request. Define unfamiliar terms where the reader first sees them.
+Open a box marked +. Check that its named frame encloses just the behavior
+it owns. A caller, source or recipient inherited from the parent belongs
+outside. Follow one arrow across the frame and collapse it using the −.
 
 Choose a direction that makes the primary route clear. Let long chains run
 down or across and let branches diverge. Never impose a fixed number of rows,

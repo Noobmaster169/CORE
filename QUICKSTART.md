@@ -6,8 +6,10 @@ It also returns the file link. Use the same request after changing the code.
 If your editor runs in Windows Subsystem for Linux and the browser cannot
 open automatically, press Win+R and paste the Windows path CORE returns.
 
-Follow a labeled arrow, then select a box marked ↗. **From** and **To**
-carry the same data into and out of that component. Where scenarios are
+Follow a labeled arrow, then select a box marked **+**. The frame keeps
+that box's name and surrounds its own steps. Grey **From** and **To** boxes
+show where data enters and leaves. **↗** opens a related view. Select
+**−** on the frame to return to the parent. Where scenarios are
 available, choose one to highlight its path. **All paths** resets the view.
 Use the parent names to go back. On a small screen, select **Full size**
 to pan across the diagram. On a larger screen, **Fit diagram** zooms out.

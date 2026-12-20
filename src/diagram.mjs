@@ -38,7 +38,7 @@ function measure(id,node,part) {
   const role=node.boundary || labels[kind]
   const width=Math.max(222,...title.map(l=>l.length*10.5+44),...detail.map(l=>l.length*8.2+44))
   const height=48+title.length*22+detail.length*18+(kind==='store'?20:0)
-  return {id,kind,role,label,title,detail,width,height,link:!!part}
+  return {id,kind,role,label,title,detail,width,height,link:!!part,boundary:node.boundary}
 }
 
 function outline(kind,w,h) {
@@ -48,17 +48,18 @@ function outline(kind,w,h) {
   return `<rect width="${w}" height="${h}" rx="${kind==='actor'?h/2:12}"/>`
 }
 
-function shape(b,i) {
-  const {width:w,height:h,kind,role,id,title,detail,link,x,y}=b
+function shape(b,i,child) {
+  const {width:w,height:h,kind,role,id,title,detail,link,x,y,boundary}=b
   const line=kind==='store'?41:24
   const iconX=w/2-role.length*3.8-14
-  const marker=link?`<path class="more" d="M${w-35} ${line-9} h11 v11 m0 -11 -11 11"/>`:''
-  const content=`<g class="box ${kind}${link?' linked':''}" data-box="${i}" transform="translate(${x-w/2} ${y-h/2})">
+  const glyph=child?'h13 m-6.5 -6.5 v13':'h11 v11 m0 -11 -11 11'
+  const marker=link?`<path class="more" d="M${w-35} ${line-(child?4:9)} ${glyph}"/>`:''
+  const content=`<g class="box ${kind}${link?' linked':''}${boundary?' peer':''}" data-box="${i}" transform="translate(${x-w/2} ${y-h/2})">
 <g class="outline">${outline(kind,w,h)}</g>
 <path class="symbol" transform="translate(${iconX} ${line-12}) scale(.87)" d="${icons[kind]}"/>
 <text class="role" x="${w/2+10}" y="${line}">${escape(role.toUpperCase())}</text>${marker}
 ${text(title,w/2,line+25,'title',22)}${text(detail,w/2,line+title.length*22+24,'detail',18)}</g>`
-  return link?`<a href="#node-${id}" xlink:href="./index.html#node-${id}" aria-label="Inside ${escape(b.label)}">${content}</a>`:content
+  return link?`<a href="#node-${id}" xlink:href="./index.html#node-${id}" aria-label="${child?'Expand':'Go to'} ${escape(b.label)}">${content}</a>`:content
 }
 
 function route({points}) {
@@ -97,13 +98,14 @@ function intersects(a,b,box) {
   return lo<hi
 }
 const side=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
-function conflicts({boxes,lines}) {
+function conflicts({boxes,lines,tab}) {
   let blocked=0,crossings=0
   const segments=[]
   for (const line of lines) {
     const points=line.points
     for (let i=1;i<points.length;i++) {
       const a=points[i-1],b=points[i]
+      if (tab && intersects(a,b,tab)) blocked++
       for (const r of boxes) if (intersects(a,b,r)) blocked++
       for (const r of lines) if (r!==line&&intersects(a,b,r)) blocked++
       for (const [c,d] of segments) {
@@ -115,22 +117,31 @@ function conflicts({boxes,lines}) {
   return {blocked,crossings}
 }
 
-export function arrange({nodes,edges,direction='TB'},lookup) {
+export function arrange({nodes,edges,direction='TB'},lookup,title) {
   // Internal keys insulate the layout library from arbitrary project IDs.
   const entries=Object.entries(nodes)
+  // Only the checker can mark a box as inherited. Give the local operations
+  // their own region, keeping the incoming and outgoing peers outside it.
+  const framed=entries.some(([,node])=>node.boundary)
   const keys=new Map(entries.map(([id],i)=>[id,'b'+i]))
   const refs=edges.map(([from,to],i)=>({v:keys.get(from),w:keys.get(to),name:'e'+i}))
   const order=[...refs.keys()]
   function candidate(reverseNodes=false,edgeOrder=order,align) {
-    const graph=new Graph({multigraph:true}).setGraph({rankdir:direction,align,ranksep:52,nodesep:36,edgesep:22,marginx:18,marginy:14})
-    for (const [id,node] of reverseNodes?entries.toReversed():entries)
+    const graph=new Graph({multigraph:true,compound:framed}).setGraph({
+      rankdir:direction,align,ranksep:framed?36:52,nodesep:36,edgesep:22,marginx:18,marginy:framed?3:14
+    })
+    if (framed) graph.setNode('inside',{})
+    for (const [id,node] of reverseNodes?entries.toReversed():entries) {
       graph.setNode(keys.get(id),measure(id,node,lookup.get(id)))
+      if (framed) graph.setParent(keys.get(id),node.boundary || 'inside')
+    }
     for (const i of edgeOrder) {
       const lines=wrap(edges[i][2],direction==='LR'?18:26)
       graph.setEdge(refs[i],{width:Math.max(...lines.map(l=>l.length))*8.3+20,height:lines.length*17+6,labelpos:'c',lines})
     }
     layout(graph)
     const result={...graph.graph(),boxes:[...keys.values()].map(k=>graph.node(k)),lines:refs.map(e=>graph.edge(e))}
+    if (framed) frameLayout(result,graph.node('inside'),direction,title)
     return Object.assign(result,conflicts(result))
   }
   let best=candidate()
@@ -148,11 +159,90 @@ export function arrange({nodes,edges,direction='TB'},lookup) {
   return best
 }
 
+// The local title must fit between the sides in a horizontal layout. Growing
+// the frame sideways there would incorrectly enclose a neighboring component.
+function tabSize(title,limit) {
+  const extent=row=>Array.from(row).reduce((sum,c)=>sum+(/[il .,'!]/.test(c)?5:/[MW]|[^\x00-\x7F]/.test(c)?17:/[A-Zmw]/.test(c)?13:10),0)
+  for (let size=26;size>0;size--) {
+    const rows=wrap(title,size)
+    const width=56+Math.max(0,...rows.map(extent))
+    if (width<=limit || size===1) return {rows,width,height:36+Math.max(0,rows.length-1)*21}
+  }
+}
+
+// Stretch incoming arrows where they cross the border. The title occupies
+// an opening between them, leaving each path to its own destination intact.
+function frameLayout(drawing,region,direction,title='') {
+  const {boxes,lines}=drawing
+  const vertical=direction==='TB'
+  const tab=tabSize(title,vertical?Infinity:region.width-32)
+  const {width,height}=tab
+  const top=region.y-region.height/2
+  let left=region.x-region.width/2
+  const right=left+region.width
+  const slots=[left,right]
+  if (vertical) {
+    for (const item of [...boxes,...lines]) if (item.y>top) item.y+=height
+    for (const line of lines) {
+      const points=[]
+      for (const p of line.points) {
+        if (Math.abs(p.y-top)<0.01) {
+          if (p.x>left && p.x<right) slots.push(p.x)
+          const lower={x:p.x,y:p.y+height}
+          if (points.at(-1)?.y>top) points.push(lower,p)
+          else points.push(p,lower)
+        } else points.push(p.y>top?{x:p.x,y:p.y+height}:p)
+      }
+      line.points=points
+    }
+    drawing.height+=height
+  }
+  slots.sort((a,b)=>a-b)
+  const positions=[]
+  for (let i=1;i<slots.length;i++) {
+    if (slots[i]-slots[i-1]>=width+32) positions.push((slots[i-1]+slots[i])/2)
+  }
+  let center=positions.sort((a,b)=>Math.abs(a-region.x)-Math.abs(b-region.x))[0]
+  if (center===undefined) {
+    left=slots[1]-width-32
+    center=left+width/2+16
+  }
+  const y=top+(vertical?height/2:-height/2)
+  drawing.frame={left,top:y,width:right-left,height:region.height+height/2}
+  drawing.tab={x:center,y,...tab}
+}
+
+function enclosure({frame,tab},n,lookup) {
+  const {x,y,width:w,height:h,rows}=tab
+  const parent=lookup.get(n.parent)
+  const kind=parent.design.diagram.nodes[n.id].kind || 'part'
+  const control=`<a class="collapse" data-tone="${kind}" href="#node-${n.parent}" xlink:href="./index.html#node-${n.parent}" aria-label="Collapse ${escape(n.title)}">
+<title>Collapse ${escape(n.title)} · Return to ${escape(parent.title)}</title>
+<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="9"/>
+<path d="M${-w/2+14} 0 h13"/>${text(rows,12,6-(rows.length-1)*10.5,'name',21)}</g></a>`
+  const backdrop=`<rect class="frame" data-tone="${kind}" x="${frame.left}" y="${frame.top}" width="${frame.width}" height="${frame.height}" rx="20"/>`
+  return {backdrop,control}
+}
+
 export function draw(n,diagram,lookup) {
-  const {width,height,boxes,lines}=arrange(diagram,lookup)
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${width} ${height}" width="${Math.ceil(width)}" preserveAspectRatio="xMidYMin meet" role="group" aria-label="${escape(n.title)}">
+  const drawing=arrange(diagram,lookup,n.title)
+  const {width,height,boxes,lines}=drawing
+  const frame=drawing.frame && enclosure(drawing,n,lookup)
+  const x=frame?Math.min(0,drawing.frame.left-18):0, y=frame?Math.min(0,drawing.tab.y-drawing.tab.height/2-8):0
+  const local=[],peers=[]
+  boxes.forEach((b,i)=>{
+    const child=lookup.get(b.id)
+    const expandable=child?.parent===n.id && Object.values(child.design.diagram?.nodes||{}).some(node=>node.boundary)
+    const group=b.boundary?peers:local
+    group.push(shape(b,i,expandable))
+  })
+  const group=frame?`<g role="group" aria-label="Inside ${escape(n.title)}">${local.join('\n')}</g>
+${peers.join('\n')}`:local.join('\n')
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${x} ${y} ${width-x} ${height-y}" width="${Math.ceil(width-x)}" preserveAspectRatio="xMidYMin meet" role="group" aria-label="${escape(n.title)}">
+${frame?.backdrop||''}
 ${lines.map((e,i)=>`<g class="edge" data-line="${i}"><path d="${route(e)}" marker-end="url(#tip)"/></g>`).join('\n')}
 ${lines.map(caption).join('\n')}
-${boxes.map(shape).join('\n')}
+${group}
+${frame?.control||''}
 </svg>`
 }
